@@ -1,0 +1,27 @@
+{
+  "name": "@xenonbrowser/shop",
+  "private": true,
+  "description": "Xenon Browser shop",
+  "type": "module",
+  "scripts": {
+    "prepare": "node scripts/vendor.ts",
+    "dev": "node scripts/dev.ts",
+    "check": "pnpm run lint && pnpm run fmt:check && pnpm run typecheck && pnpm run test && pnpm run theme",
+    "lint": "oxlint --deny-warnings src scripts api tests",
+    "fmt": "oxfmt src scripts api public tests",
+    "fmt:check": "oxfmt --check src scripts api public tests",
+    "typecheck": "tsc --noEmit",
+    "test": "maudecode-ci rules --config .github/test-rules.json && vitest run && maudecode-ci test-durations --config .github/test-durations.json dist/junit.xml",
+    "theme": "node scripts/theme.ts"
+  },
+  "devDependencies": {
+    "@maudecode/ci": "github:MaudeCode/.github#87259bad6daa0d63473225e7de1ee69fde0e5cd0",
+    "@types/node": "26.6.12",
+    "@xenonbrowser/design": "github:xenonbrowser/design#646717543b3ad50f181cdaaed39d8c983a8503bc",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

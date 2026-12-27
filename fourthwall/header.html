@@ -1,0 +1,65 @@
+<meta name="theme-color" content="XENON_SURFACE">
+<style id="xenon-shop">
+:root{
+/* XENON_TOKENS */
+--xn-stars:url("https://xenonbrowser.com/vendor/xenon-design/assets/stars.svg");
+--xn-warp:url("https://xenonbrowser.com/vendor/xenon-design/assets/warp.svg");
+--xn-mark:url("https://xenonbrowser.com/vendor/xenon-design/assets/symbol.svg");
+--xn-edge:rgb(166 214 255 / .24);
+}
+html,body.body{background-color:var(--xn-brand-indigo-900)}
+body.body{--font-family-base:var(--xn-font-sans);--font-family-heading:var(--xn-font-display);--letter-spacing-heading:var(--xn-tracking-tighter);--line-height-heading:1.12;--font-weight-heading:500;--primary-button-font-family:var(--xn-font-sans);--secondary-button-font-family:var(--xn-font-sans);--color-product-image-background:var(--xn-brand-ice);--color-product-image-background-rgb:XENON_ICE_RGB;font-family:var(--xn-font-sans);-webkit-font-smoothing:antialiased}
+.body .page,.body .password{min-height:100svh;background:var(--xn-marketing-top-cap),var(--xn-stars) center top/var(--xn-marketing-stars-size) repeat,var(--xn-marketing-field);background-color:var(--xn-brand-indigo-900)}
+.body .header{background-color:transparent;border:0;box-shadow:none}
+.body .header__grid{border:0}
+.body .header__link,.body .footer__menu-link,.body .modal__label{color:var(--xn-brand-haze)}
+.body .header__link:hover,.body .footer__menu-link:hover,.body .modal__label:hover{color:var(--xn-brand-glint-bright)}
+.body .header__logo-image,.body .password__logo-image{max-width:120px;filter:drop-shadow(0 4px 14px rgb(90 171 255 / .26))}
+.body .footer{background:var(--xn-marketing-footer-gradient);border-top:1px solid var(--xn-edge)}
+.body .footer__copyright,.body .password__footer,.body .password__powered-by a{color:var(--xn-brand-haze)}
+.body :is(h1,h2,h3,.h1,.h2,.h3){font-family:var(--xn-font-display);letter-spacing:-.025em;text-transform:none}
+.body :is(.section-header__heading,.password__subheading,.xn-intro h2){font-weight:400;line-height:1.1;letter-spacing:var(--xn-tracking-tighter);text-wrap:balance;color:var(--xn-brand-ice)}
+@supports (background-clip:text){
+.body :is(.section-header__heading,.password__subheading,.xn-intro h2){background:var(--xn-marketing-heading-gradient);background-clip:text;color:transparent;filter:drop-shadow(var(--xn-marketing-heading-shadow))}
+}
+.body .button--primary{background:linear-gradient(135deg,#e3f3ff 0%,var(--xn-brand-glint) 52%,#b9caff 100%);border:0;border-radius:var(--xn-radius-pill);color:var(--xn-color-accent-text);font:600 .98rem/1.3 var(--xn-font-sans);box-shadow:inset 0 1px 0 #fffd,0 .45rem 1.8rem #68c4ff45}
+.body .button--primary:hover{background:var(--xn-brand-glint-bright);color:var(--xn-color-accent-text)}
+.body :focus-visible{outline:2px solid var(--xn-brand-glint-bright);outline-offset:3px}
+.body .input-field__input{background:rgb(11 20 59 / .6);color:var(--xn-brand-ice);border:1px solid var(--xn-edge);border-radius:12px;font-size:1rem}
+.body .input-field__input::placeholder{color:var(--xn-brand-haze)}
+.body .password__container .wrapper{max-width:60rem}
+.body .password__content{height:auto;min-height:100svh;gap:1.5rem;padding:clamp(22px,4svh,52px) 0}
+.body .password__logo{margin:0;line-height:1}
+.body .password__body{position:relative;isolation:isolate;max-width:42rem;margin:auto;text-align:center}
+.body .password__body:before{content:"";display:block;pointer-events:none;height:clamp(98px,17svh,166px);background:var(--xn-mark) center / auto 120% no-repeat;filter:drop-shadow(0 0 24px #7cc8ff75)}
+.body .password{overflow:clip}
+.body .password__body:after{content:"";position:absolute;z-index:-1;top:clamp(49px,8.5svh,83px);left:50%;width:min(100rem,165vw);aspect-ratio:1;transform:translate(-50%,-50%);background:radial-gradient(closest-side,#6cb9ff50,transparent 68%),var(--xn-warp) center / contain no-repeat;pointer-events:none;mask-image:linear-gradient(0deg,transparent 26%,black 49%,black 61%,transparent 85%)}
+.body .password__subheading{font-size:clamp(1.85rem,7.6vw,3.7rem);margin:6px 0 0}
+.body .password__form-newsletter{margin:clamp(22px,4svh,46px) auto 0;max-width:29rem}
+.body .password__title{color:var(--xn-brand-haze);font-size:1.025rem;font-weight:400}
+.body .password__form-newsletter .newsletter-form__input-button-container{display:flex;flex-direction:row;margin:15px auto 0;gap:8px;align-items:start}
+.body .password .newsletter-form__input{flex:1;min-width:0}
+.body .password .newsletter-form__button{flex:0 0 auto;width:auto}
+.body .password .newsletter-form__button button{padding-inline:22px;min-width:0}
+.body .password .newsletter-form__input input,.body .password .newsletter-form__button button{height:48px;min-height:48px;border-radius:99px}
+.body .password__powered-by{margin-top:12px}
+.body .password__form-container{background:var(--xn-brand-indigo-900);border:1px solid var(--xn-edge);border-radius:20px}
+.body .password__main{height:100dvh}
+@media (max-height:460px){
+.body .password__content{gap:12px;padding:12px 0}
+.body .password__body:before{height:60px}
+.body .password__body:after{top:30px;width:95vw}
+.body .password__subheading{font-size:1.85rem;margin-top:0}
+.body .password__form-newsletter{margin-top:10px}
+.body .password__powered-by{margin-top:6px}
+.body .password__form-newsletter .newsletter-form__input-button-container{margin-top:8px}
+}
+.body .featured-collection:not(:has(.col-grid>*)){display:none}
+.body main:has(.xn-shop-home){display:flex;flex-direction:column}
+.body main>.fw-section:has(.xn-shop-home){order:-1}
+.xn-shop-home{padding:clamp(2rem,6vw,6rem) 1rem;text-align:center;position:relative;isolation:isolate}
+.xn-shop-home:before{content:"";display:block;height:clamp(118px,16vw,195px);background:var(--xn-mark) center/auto 145% no-repeat;filter:drop-shadow(0 0 24px #7cc8ff8c)}
+.xn-shop-home:after{content:"";position:absolute;z-index:-1;inset:-20% 0;background:var(--xn-warp) center/auto 150% no-repeat;mask-image:radial-gradient(ellipse,black,transparent 67%);pointer-events:none}
+.body .xn-shop-home h2{font-weight:400;font-size:clamp(2.2rem,5.4vw,4.1rem);line-height:1.07;margin:0 0 1.25rem;letter-spacing:var(--xn-tracking-tighter)}
+.body .xn-shop-home a{color:var(--xn-brand-glint);text-decoration:none}
+</style>

@@ -1,0 +1,40 @@
+{
+  "suites": {
+    "storefront": {
+      "prePush": [
+        "pnpm run lint",
+        "pnpm run fmt:check",
+        "pnpm run typecheck"
+      ]
+    },
+    "dependencies": {}
+  },
+  "rules": [
+    {
+      "paths": [
+        "**/*.md",
+        ".gitignore"
+      ],
+      "suites": []
+    },
+    {
+      "paths": [
+        "src/**",
+        "fourthwall/**",
+        "public/**",
+        "scripts/**",
+        "api/**",
+        "tests/**",
+        "vercel.json",
+        "tsconfig.json",
+        "vitest.config.ts",
+        ".ox*.json",
+        ".githooks/**",
+        ".github/test-*.json"
+      ],
+      "suites": [
+        "storefront"
+      ]
+    }
+  ]
+}
