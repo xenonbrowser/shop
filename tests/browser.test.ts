@@ -120,6 +120,13 @@ describe.each(['chromium', 'webkit'] as const)('%s storefront', (engine) => {
   it('changes fabric without losing the angle, then restores that color from saved items', async () => {
     await visit('/?view=sample-ink-pullover&photo=1&pick=M', async (page) => {
       const garment = page.getByRole('group', { name: 'Garment color' });
+      const sizes = page.getByRole('group', { name: 'Size', exact: true });
+      const colorBox = await garment.boundingBox();
+      const sizeBox = await sizes.boundingBox();
+      if (!colorBox || !sizeBox) throw Error('Color and size choices must be visible');
+      const gap = sizeBox.y - (colorBox.y + colorBox.height);
+      expect(gap).toBeGreaterThanOrEqual(-1);
+      expect(gap).toBeLessThan(32);
       expect(await page.locator('.amount').innerText()).toBe('$32.00');
       const root = await page.locator('html').elementHandle();
       await garment.getByRole('radio', { name: 'Mist' }).tap();
@@ -128,6 +135,13 @@ describe.each(['chromium', 'webkit'] as const)('%s storefront', (engine) => {
       expect(await page.locator('nav [aria-current] img').getAttribute('data-full')).toContain(
         'sample-mist-pullover-back.svg',
       );
+      const closeup = page.getByRole('button', { name: 'Enlarge selected color' });
+      expect(await closeup.locator('img').getAttribute('src')).toContain('sample-mist-pullover-back.svg');
+      await closeup.tap();
+      const viewer = page.getByRole('dialog', { name: 'Product photo' });
+      await viewer.waitFor();
+      expect(await viewer.locator('img').getAttribute('src')).toContain('sample-mist-pullover-back.svg');
+      await viewer.getByRole('button', { name: 'Close photo' }).tap();
       await page.locator('.options input[value=L]').check();
       expect(await page.locator('.amount').innerText()).toBe('$37.00');
       expect(await root.evaluate((el) => el === document.documentElement)).toBe(true);

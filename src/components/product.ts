@@ -17,21 +17,25 @@ function switcher(item: DetailProduct, products: DetailProduct[]) {
       .map((p) => {
         const label = escape(p[key] ?? '');
         const current = fabric ? p.slug === item.slug : p.slug === base;
-        return `<label title="${label}"><input type="radio" name="${key}" aria-label="${label}" value="${escape(p.slug)}" ${current ? 'checked' : ''}><span>${fabric ? `<img src="${escape(p.swatch ?? p.photos[0].thumbnail)}" alt="">` : label}</span></label>`;
+        return `<label title="${label}"><input type="radio" data-related name="${key}" aria-label="${label}" value="${escape(p.slug)}" ${current ? 'checked' : ''}><span>${fabric ? `<img src="${escape(p.swatch ?? p.photos[0].thumbnail)}" alt="">` : label}</span></label>`;
       })
       .join('')}</fieldset>`;
   };
-  const controls = group('color', 'Design') + group('cut', 'Style') + group('garment', 'Garment color');
-  return controls ? `<div class="switcher">${controls}</div>` : '';
+  const controls = group('color', 'Design') + group('cut', 'Style');
+  return {
+    styles: controls ? `<div class="switcher">${controls}</div>` : '',
+    garments: group('garment', 'Garment color'),
+  };
 }
 function compareTools() {
   return `<div class="compare-tools" hidden><fieldset class="pair" hidden><legend data-xn-sr-only>Compare photos</legend>${['Front', 'Back'].map((angle, i) => `<label><input type="radio" name="side" value="${angle}" ${i ? '' : 'checked'}><span>${angle}</span></label>`).join('')}</fieldset>
  ${dropdown('Size', 'compareSize', sizeChoices, '')}</div>`;
 }
 
-function options(item: DetailProduct) {
+function options(item: DetailProduct, garments: string) {
   const many = item.options.length > 1;
   return `<div class="specs"><div class="price-line"><strong class="amount" aria-live="polite">${escape(item.price)}</strong><span>${escape(item.fit)}</span></div>
+ ${garments ? `<div class="palette">${garments}${action('expand', 'Enlarge selected color', 'data-expand', true)}</div>` : ''}
  ${many ? `<fieldset class="options types" data-group="${categories[item.type][0]}"><legend>Size <span class="size-note" role="status"></span></legend>${item.options.map(({ size, key, cents, stock }) => `<label title="${escape(size)} · ${stock ? priceLabel(cents) : 'Unavailable'}"><input type="radio" name="option" value="${escape(key)}" data-price="${priceLabel(cents)}" aria-label="${escape(size)}${stock ? '' : ' unavailable'}" ${stock ? '' : 'disabled'}><span>${escape(size)}</span></label>`).join('')}</fieldset>` : `<p class="measure">${escape(item.options[0].size)}</p>`}
  <p class="material">${escape(item.fabric)}</p>
  <small>${item.listingSlug && item.listingSlug !== item.slug ? 'Draft color · Price and sizes are provisional' : 'Preview only · Ordering is off'}</small></div>`;
@@ -49,6 +53,7 @@ export function productDetail(
   filters = new URLSearchParams(),
   photo?: string | null,
 ) {
+  const { styles, garments } = switcher(item, products);
   const n = Number(photo);
   const addr = filters.size ? '/?' + escape(filters.toString()) + '#catalog' : '/#catalog';
   const current = Number.isInteger(n) && n >= 0 && n < item.photos.length ? n : 0;
@@ -63,5 +68,5 @@ export function productDetail(
  <section class="detail" data-listing="${escape(item.listingSlug ?? item.slug)}"><div class="hero-photo"><span class="angle" aria-live="polite">${escape(item.photos[current].angle)}</span>${save(item)}${action('expand', 'Enlarge photo', 'data-expand')}<a href="${urlFor((current + 1) % item.photos.length)}" aria-label="Next photo">${photo === undefined ? '' : '<img draggable="false" fetchpriority="high" src="' + escape(item.photos[current].full) + '" alt="' + escape(item.name) + '">'}</a></div>
  <div><a href="${url(item.collection, '')}">${label}</a><h1 data-xn-heading="hero">${escape(item.name)}</h1>
  <nav aria-label="Product photos">${item.photos.map(({ angle, thumbnail, full, original }, i) => `<a data-angle="${escape(angle)}" title="${escape(angle)}" aria-label="Photo ${i + 1}" href="${urlFor(i)}"${i === current ? ' aria-current="true"' : ''}><img width="108" height="144" src="${escape(thumbnail)}" data-small="${escape(item.small)}" data-full="${escape(full)}" data-original="${escape(original)}" alt=""></a>`).join('')}</nav>
- ${switcher(item, products)}${options(item)}</div></section>`;
+ ${styles}${options(item, garments)}</div></section>`;
 }

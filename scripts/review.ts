@@ -23,6 +23,7 @@ const variant = z.object({
 const categoryKeys = Object.keys(categories) as (keyof typeof categories)[];
 const item = variant.partial({ garment: true }).extend({
   alternatives: z.array(variant).default([]),
+  coverGarment: text.optional(),
   slug: text.regex(/^[a-z0-9-]+$/),
   collection: text.refine((value) => collections.some((group) => group.slug === value)),
   name: text,
@@ -41,17 +42,24 @@ function decode(raw: string | undefined) {
       .array(item)
       .min(1)
       .parse(JSON.parse(raw))
-      .flatMap(({ alternatives, ...base }) => {
+      .flatMap(({ alternatives, coverGarment, ...base }) => {
         if (alternatives.length && !base.garment) throw Error();
         const colors = new Set([base.garment, ...alternatives.map((v) => v.garment)]);
         if (colors.size !== alternatives.length + 1) throw Error();
-        return [
+        const choices = [
           { ...base, listingSlug: base.slug },
           ...alternatives.map((v) => {
             const suffix = v.garment.toLowerCase().replace(/[^a-z0-9]+/g, '-');
             return { ...base, ...v, listingSlug: base.slug, slug: base.slug + '--' + suffix };
           }),
         ];
+        // The first matching garment supplies the catalog photo. Keep every original slug stable.
+        if (coverGarment) {
+          const index = choices.findIndex((choice) => choice.garment === coverGarment);
+          if (index < 0) throw Error();
+          choices.unshift(...choices.splice(index, 1));
+        }
+        return choices;
       });
     if (new Set(rows.map((row) => row.slug)).size === rows.length) return rows;
   } catch {

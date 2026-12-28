@@ -178,8 +178,8 @@ document.addEventListener('change', (e) => {
     target.searchParams.set('pick', e.target.value);
     navigate(target, 'photo');
   }
-  if (e.target.matches('.switcher input'))
-    showRelated(e.target.value, '.switcher input[name="' + e.target.name + '"]:checked');
+  if (e.target.matches('input[data-related]'))
+    showRelated(e.target.value, 'input[data-related][name="' + e.target.name + '"]:checked');
 });
 document.addEventListener('click', (e) => {
   const btn = e.target.closest('button');
