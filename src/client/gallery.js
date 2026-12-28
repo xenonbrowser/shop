@@ -59,6 +59,12 @@ export function installGallery(main, navigate) {
       });
       if (preview) preview.src = thumbs[index].querySelector('img').src;
       main.querySelector('.angle').textContent = thumbs[index].dataset.angle;
+      if (thumbs.length === 1) {
+        link.href = thumbs[0].querySelector('img').dataset.original;
+        link.setAttribute('aria-label', `Enlarge ${label}`);
+        load(0, 'high');
+        return;
+      }
       link.href = thumbs[wrap(index + 1)].href;
       link.setAttribute('aria-label', `${label}, photo ${index + 1} of ${slides.length}. Next photo`);
       load(index, 'high');
@@ -69,6 +75,14 @@ export function installGallery(main, navigate) {
     }
     function step(direction) {
       navigate(new URL(thumbs[wrap(index + direction)].href), 'photo');
+    }
+    if (thumbs.length === 1) {
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+        event.preventDefault();
+        main.querySelector('.hero-photo [data-expand]').click();
+      });
+      return select;
     }
     attachSwipe(link, step);
     main.onkeydown = (e) => {
@@ -107,6 +121,9 @@ export function installGallery(main, navigate) {
     const thumb = main.querySelector('.detail nav a[aria-current] img');
     const thumbs = [...main.querySelectorAll('.detail nav img')];
     const title = main.querySelector('h1').textContent;
+    viewport.toggleAttribute('data-still', thumbs.length === 1);
+    for (const control of viewer.querySelectorAll('[data-step], .viewer-bar span'))
+      control.hidden = thumbs.length === 1;
     const position = thumbs.indexOf(thumb) + 1 + ' / ' + thumbs.length;
     viewer.querySelector('strong').textContent = title;
     viewer.querySelector('span').textContent = position;
@@ -133,6 +150,7 @@ export function installGallery(main, navigate) {
   }
   function moveViewer(delta) {
     const nav = [...main.querySelectorAll('.detail nav a')];
+    if (nav.length < 2) return;
     const ix = nav.findIndex((a) => a.hasAttribute('aria-current'));
     navigate(new URL(nav[(ix + delta + nav.length) % nav.length].href), 'photo');
   }

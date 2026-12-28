@@ -63,3 +63,22 @@ it.each(['preview', 'production', 'development', undefined])('isolates the revie
     await server[Symbol.asyncDispose]();
   }
 });
+
+it('shows a preview-only collection and opens its matching accessory filter', () => {
+  const sample = {
+    ...samples[0],
+    slug: 'orbit-sample',
+    name: 'Sample Carry',
+    collection: 'parallax',
+    type: 'totes' as const,
+    concept: true,
+    href: '/?view=orbit-sample',
+  };
+  const query = new URLSearchParams('collection=parallax&type=totes');
+  const html = previewPage([...samples, sample], query).split('</main>')[0];
+  expect(html).toContain('<h2>Parallax</h2>');
+  expect(html).toContain('href="/?collection=parallax&amp;type=totes&amp;view=orbit-sample"');
+  expect(html).toContain('Remove Totes');
+  expect(html).toContain('1 item');
+  expect(html).not.toContain('Sample Ink Pullover');
+});

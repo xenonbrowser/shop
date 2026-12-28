@@ -24,7 +24,7 @@ function hero({ active, rows }: Results) {
   const featured = active[0];
   const spotlight = rows.filter((p) => p.collection === featured.slug).slice(0, 2);
   return `<section class="hero"><div class="intro"><h1 data-xn-heading="hero">${escape(featured.name)}</h1>
- ${featured.slug === 'racing-54' ? '<p>Xenon’s atomic number, worn on the sleeve.</p>' : ''}
+ ${featured.intro ? `<p>${escape(featured.intro)}</p>` : ''}
  <a class="jump" href="${url(featured.slug, '')}">Explore ${escape(featured.name)} ${icon('arrow')}</a></div>
  <div class="stage" data-xn-warp-stage><div data-xn-warp-ring></div><div data-xn-warp-glow></div>
  ${spotlight.map((p) => `<a href="${escape(p.href)}">${photo(p, true)}</a>`).join('')}</div></section>`;

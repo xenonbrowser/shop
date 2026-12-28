@@ -44,7 +44,7 @@ export const samples: DetailProduct[] = [
     href: '/?view=sample-mat',
     image: mat.full,
     small: mat.full,
-    photos: [mat, samplePhoto('sample-mat', 'Detail')],
+    photos: [mat],
     options: [{ key: 'standard', size: 'Standard', cents: 1600, stock: true }],
     cents: 1600,
     price: priceLabel(1600),

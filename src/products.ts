@@ -7,7 +7,16 @@ export const categories = {
   tees: ['Apparel', 'T-shirts'],
   'long-sleeves': ['Apparel', 'Long sleeves'],
   crewnecks: ['Apparel', 'Crewnecks'],
+  polos: ['Apparel', 'Polos'],
+  jerseys: ['Apparel', 'Jerseys'],
+  joggers: ['Apparel', 'Joggers'],
+  shorts: ['Apparel', 'Shorts'],
   caps: ['Apparel', 'Caps'],
+  crossbody: ['Carry', 'Crossbody bags'],
+  totes: ['Carry', 'Totes'],
+  mugs: ['Workspace', 'Mugs'],
+  tumblers: ['Workspace', 'Tumblers'],
+  notebooks: ['Workspace', 'Notebooks'],
   'desk-mats': ['Workspace', 'Desk mats'],
   'mouse-pads': ['Workspace', 'Mouse pads'],
   'laptop-sleeves': ['Workspace', 'Laptop sleeves'],
@@ -29,6 +38,7 @@ export type DetailProduct = Product & {
   listingSlug?: string;
   garment?: string;
   swatch?: string;
+  concept?: boolean;
   family?: string;
   color?: string;
   cut?: string;
