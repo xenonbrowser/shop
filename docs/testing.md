@@ -10,7 +10,7 @@ The pre-push hook runs the checks selected by [CI routing](../.github/ci-suites.
 
 ## Vercel previews
 
-Run `pnpm build:preview` to assemble the catalog styles, client bundle and sample illustrations in `dist/preview`. The browser suite exercises the shared renderer locally. The endpoint tests check that direct requests to the preview function return 404 outside Vercel Preview. On the PR, confirm the Vercel deployment matches the commit, then open a product and apply a filter. The preview must never require a merchant login.
+Run `VERCEL_ENV=preview pnpm build:vercel` to assemble the catalog styles, client bundle and sample illustrations in `dist/site`. Run `VERCEL_ENV=production pnpm build:vercel` locally to verify the same directory contains only public assets. The browser suite exercises the shared renderer locally. The endpoint tests check that direct requests to the preview function return 404 outside Vercel Preview. On the PR, confirm the Vercel deployment matches the commit, then open a product and apply a filter. The preview must never require a merchant login.
 
 ## Browser checks
 

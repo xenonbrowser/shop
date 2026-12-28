@@ -14,8 +14,8 @@ if (preview) policy.push("script-src 'self'", "connect-src 'self'");
 export const config = {
   git: { deploymentEnabled: { main: false } },
   installCommand: 'pnpm install --frozen-lockfile',
-  ...(preview ? { buildCommand: 'pnpm build:preview' } : {}),
-  outputDirectory: preview ? 'dist/preview' : 'public',
+  buildCommand: 'pnpm build:vercel',
+  outputDirectory: 'dist/site',
   functions: { 'api/preview.ts': { includeFiles: 'public/vendor/xenon-design/styles/tokens.css' } },
   rewrites: [{ source: '/', destination: preview ? '/api/preview' : '/api/shop' }],
   headers: [

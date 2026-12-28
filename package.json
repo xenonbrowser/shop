@@ -18,7 +18,7 @@
     "browsers:install": "playwright-core install chromium-headless-shell webkit",
     "test:browser": "vitest run tests/browser.test.ts",
     "build:client": "node scripts/client.ts",
-    "build:preview": "node scripts/build-preview.ts"
+    "build:vercel": "node scripts/build-vercel.ts"
   },
   "devDependencies": {
     "@maudecode/ci": "github:MaudeCode/.github#87259bad6daa0d63473225e7de1ee69fde0e5cd0",
