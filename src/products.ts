@@ -25,6 +25,10 @@ export type DetailProduct = Product & {
   options: [Option, ...Option[]];
   fit: string;
   fabric: string;
+  // Alternate garment views share a catalog row but have their own links and saved state.
+  listingSlug?: string;
+  garment?: string;
+  swatch?: string;
   family?: string;
   color?: string;
   cut?: string;

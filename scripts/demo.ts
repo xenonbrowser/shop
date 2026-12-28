@@ -28,8 +28,11 @@ function sample(color: string, cut: string, cents: number, unavailable = false):
   };
 }
 const mat = samplePhoto('sample-mat', 'Front');
+const pullover = sample('Ink', 'Pullover', 3200);
+pullover.listingSlug = pullover.slug;
+pullover.garment = 'Ink';
 export const samples: DetailProduct[] = [
-  sample('Ink', 'Pullover', 3200),
+  pullover,
   sample('Mist', 'Pullover', 3300),
   sample('Ink', 'Zip', 4100, true),
   sample('Mist', 'Zip', 4100),
@@ -47,5 +50,14 @@ export const samples: DetailProduct[] = [
     price: priceLabel(1600),
     fit: 'Standard',
     fabric: 'Sample fabric surface',
+  },
+  {
+    ...sample('Mist', 'Pullover', 3500, true),
+    name: pullover.name,
+    slug: 'sample-ink-pullover--mist',
+    href: '/?view=sample-ink-pullover--mist',
+    listingSlug: pullover.slug,
+    color: pullover.color,
+    garment: 'Mist',
   },
 ];

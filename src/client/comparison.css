@@ -254,3 +254,82 @@
     row-gap: 0.58rem;
   }
 }
+li .fabric-count {
+  display: block;
+  font-size: 0.84rem;
+  margin-top: 0.2rem;
+}
+.garments {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.fabric-label {
+  font-size: 0.8rem;
+  color: var(--xn-color-text-secondary);
+  margin-right: auto;
+  line-height: 1.3;
+}
+.fabric-label strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: var(--xn-color-text);
+}
+.garments label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.garments input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+.garments label span {
+  display: block;
+  border-radius: 50%;
+  padding: 3px;
+  border: 2px solid transparent;
+}
+.garments input:checked + span {
+  border-color: var(--xn-color-accent);
+}
+.garments input:focus-visible + span {
+  outline: 2px solid var(--xn-color-link);
+  outline-offset: 1px;
+}
+.detail .garments img {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--xn-color-border-strong);
+}
+@media (max-width: 365px) {
+  .garments label {
+    width: 40px;
+  }
+  .fabric-label strong {
+    font-size: 0.88rem;
+  }
+}
+
+@media (max-width: 720px) and (min-height: 461px) {
+  .detail:has(.pair):has(.garments) .hero-photo {
+    width: min(100%, 420px, calc(100svh - 315px));
+  }
+}

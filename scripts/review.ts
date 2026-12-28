@@ -9,10 +9,20 @@ const text = z.string().trim().min(1);
 const option = z.object({ key: text, size: text, cents: z.int().nonnegative(), stock: z.boolean() });
 const photo = z.object({
   angle: text,
-  original: z.string().regex(/^https:\/\/cdn\.fourthwall\.com\/customizations\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.webp$/),
+  original: z
+    .string()
+    .regex(
+      /^https:\/\/cdn\.fourthwall\.com\/(?:customizations|offer-renders\/renders)\/[a-zA-Z0-9_-]+\/[a-zA-Z0-9_-]+\.webp$/,
+    ),
+});
+const variant = z.object({
+  garment: text,
+  photos: z.tuple([photo], photo),
+  options: z.tuple([option], option).refine((options) => options.some((o) => o.stock)),
 });
 const categoryKeys = Object.keys(categories) as (keyof typeof categories)[];
-const item = z.object({
+const item = variant.partial({ garment: true }).extend({
+  alternatives: z.array(variant).default([]),
   slug: text.regex(/^[a-z0-9-]+$/),
   collection: text.refine((value) => collections.some((group) => group.slug === value)),
   name: text,
@@ -22,14 +32,27 @@ const item = z.object({
   family: text.optional(),
   color: text.optional(),
   cut: text.optional(),
-  options: z.tuple([option], option).refine((options) => options.some((o) => o.stock)),
-  photos: z.tuple([photo], photo),
 });
 
 function decode(raw: string | undefined) {
   if (!raw) throw Error('Missing SHOP_PREVIEW_CATALOG. Configure the protected Preview environment.');
   try {
-    const rows = z.array(item).min(1).parse(JSON.parse(raw));
+    const rows = z
+      .array(item)
+      .min(1)
+      .parse(JSON.parse(raw))
+      .flatMap(({ alternatives, ...base }) => {
+        if (alternatives.length && !base.garment) throw Error();
+        const colors = new Set([base.garment, ...alternatives.map((v) => v.garment)]);
+        if (colors.size !== alternatives.length + 1) throw Error();
+        return [
+          { ...base, listingSlug: base.slug },
+          ...alternatives.map((v) => {
+            const suffix = v.garment.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            return { ...base, ...v, listingSlug: base.slug, slug: base.slug + '--' + suffix };
+          }),
+        ];
+      });
     if (new Set(rows.map((row) => row.slug)).size === rows.length) return rows;
   } catch {
     // Validation errors and fetch exceptions can contain unpublished product data.
@@ -54,6 +77,23 @@ async function preparePhoto(input: z.infer<typeof photo>, cover: boolean, dir: s
   return { ...input, full, thumbnail: 'data:image/webp;base64,' + thumb.toString('base64') };
 }
 
+// Sample the torso away from the zipper and print. The swatch follows the actual blank.
+async function fabricSample(cover: string) {
+  const image = sharp(cover);
+  const { width, height } = await image.metadata();
+  const pixels = await image
+    .extract({
+      left: Math.floor(width * 0.36),
+      top: Math.floor(height * 0.58),
+      width: Math.max(1, Math.floor(width * 0.08)),
+      height: Math.max(1, Math.floor(height * 0.06)),
+    })
+    .resize(8, 8)
+    .webp()
+    .toBuffer();
+  return 'data:image/webp;base64,' + pixels.toString('base64');
+}
+
 export async function buildReview(raw: string | undefined, dir: string) {
   const rows = decode(raw);
   await Promise.all(['photos', 'small'].map((name) => mkdir(dir + '/' + name, { recursive: true })));
@@ -70,6 +110,7 @@ export async function buildReview(raw: string | undefined, dir: string) {
       const image = photos[0].full;
       catalog.push({
         ...row,
+        swatch: row.garment ? await fabricSample(dir + image) : undefined,
         photos,
         cents,
         price: (prices.size > 1 ? 'From ' : '') + priceLabel(cents),

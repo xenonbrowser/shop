@@ -12,11 +12,12 @@ function photo(p: Listing, featured: boolean) {
   return `<img ${featured ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} ${sources} src="${escape(p.image)}" alt="${featured ? escape(p.name) : ''}">`;
 }
 
-function productRow(item: Listing, params: URLSearchParams) {
+function productRow(item: Listing, { params, garmentCounts }: Results) {
+  const count = hasDetails(item) && item.listingSlug ? garmentCounts.get(item.listingSlug) : undefined;
   const target = new URLSearchParams(params);
   if (hasDetails(item)) target.set('view', item.slug);
   const href = hasDetails(item) ? '/?' + target.toString() : item.href;
-  return `<li><a href="${escape(href)}"><div class="photo">${photo(item, false)}</div><div class="line"><h3>${escape(item.name)}</h3>${icon('arrow')}</div><span>${escape(item.price)}</span></a>${hasDetails(item) ? save(item) : ''}</li>`;
+  return `<li><a href="${escape(href)}"><div class="photo">${photo(item, false)}</div><div class="line"><h3>${escape(item.name)}</h3>${icon('arrow')}</div><span>${escape(item.price)}</span>${count && count > 1 ? `<span class="fabric-count">${count} colors</span>` : ''}</a>${hasDetails(item) ? save(item) : ''}</li>`;
 }
 
 function hero({ active, rows }: Results) {
@@ -33,7 +34,7 @@ export function gallery(result: Results) {
   const { rows, params, active, sort } = result;
   const section = (items: Listing[], name?: string) =>
     items.length
-      ? `<section class="collection">${name ? `<h2>${escape(name)}</h2>` : ''}<ul>${items.map((p) => productRow(p, params)).join('')}</ul></section>`
+      ? `<section class="collection">${name ? `<h2>${escape(name)}</h2>` : ''}<ul>${items.map((p) => productRow(p, result)).join('')}</ul></section>`
       : '';
   const sections = sort
     ? section(rows)

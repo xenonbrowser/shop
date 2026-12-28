@@ -23,16 +23,26 @@ export function results(items: Listing[], query: URLSearchParams, interactive: b
   if (size) params.set('size', size);
 
   const terms = search.split(/\s+/).map(clean);
-  const rows = items.flatMap<Listing>((item) => {
+  const matches = items.flatMap<Listing>((item) => {
     if (chosen && item.collection !== chosen.slug) return [];
     if (!hasDetails(item)) return item.name.toLowerCase().includes(search.toLowerCase()) ? [item] : [];
     if (types.length && !types.includes(item.type)) return [];
     const group = active.find((c) => c.slug === item.collection);
-    const text = clean([item.name, item.fit, item.fabric, categories[item.type][1], group?.name, item.type].join(' '));
+    const text = clean(
+      [item.name, item.garment, item.fit, item.fabric, categories[item.type][1], group?.name, item.type].join(' '),
+    );
     if (search && (!terms.some(Boolean) || !terms.every((t) => text.includes(t)))) return [];
     if (!size) return [item];
     const option = item.options.find((o) => o.key === size && o.stock);
     return option ? [{ ...item, cents: option.cents, price: priceLabel(option.cents) }] : [];
+  });
+  // Pick the first matching garment after size and search constraints have been applied.
+  const garmentCounts = new Map<string, number>();
+  const rows = matches.filter((item) => {
+    if (!hasDetails(item) || !item.listingSlug) return true;
+    const count = (garmentCounts.get(item.listingSlug) ?? 0) + 1;
+    garmentCounts.set(item.listingSlug, count);
+    return count === 1;
   });
   if (sort)
     rows.sort((a, b) =>
@@ -42,6 +52,6 @@ export function results(items: Listing[], query: URLSearchParams, interactive: b
           ? (a.cents - b.cents) * (sort === 'low' ? 1 : -1)
           : 0,
     );
-  return { active, chosen, search, types, size, sort, params, rows, interactive };
+  return { active, chosen, search, types, size, sort, params, rows, garmentCounts, interactive };
 }
 export type Results = ReturnType<typeof results>;
