@@ -11,22 +11,24 @@ const policy = [
 ];
 if (preview) policy.push("script-src 'self'", "connect-src 'self'");
 
+const headers = [
+  {
+    source: '/(.*)',
+    headers: [
+      { key: 'Content-Security-Policy', value: policy.join('; ') },
+      { key: 'Referrer-Policy', value: 'no-referrer' },
+      { key: 'X-Content-Type-Options', value: 'nosniff' },
+      ...(preview ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : []),
+    ],
+  },
+];
+
 export const config = {
   git: { deploymentEnabled: { main: false } },
   installCommand: 'pnpm install --frozen-lockfile',
   buildCommand: 'pnpm build:vercel',
   outputDirectory: 'dist/site',
   functions: { 'api/preview.ts': { includeFiles: 'public/vendor/xenon-design/styles/tokens.css' } },
-  rewrites: [{ source: '/', destination: preview ? '/api/preview' : '/api/shop' }],
-  headers: [
-    {
-      source: '/(.*)',
-      headers: [
-        { key: 'Content-Security-Policy', value: policy.join('; ') },
-        { key: 'Referrer-Policy', value: 'no-referrer' },
-        { key: 'X-Content-Type-Options', value: 'nosniff' },
-        ...(preview ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] : []),
-      ],
-    },
-  ],
+  rewrites: preview ? [{ source: '/', destination: '/api/preview' }] : [{ source: '/', destination: '/api/shop' }],
+  headers,
 };
