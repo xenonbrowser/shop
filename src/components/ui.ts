@@ -24,8 +24,8 @@ export function url(slug: string, query: string) {
   return '/' + (params.size ? '?' + escape(params.toString()) : '') + '#catalog';
 }
 
-export function action(key: keyof typeof paths, title: string, extra = '') {
-  return `<button type="button" data-xn-button="icon" title="${escape(title)}" aria-label="${escape(title)}" ${extra}>${icon(key)}</button>`;
+export function action(key: keyof typeof paths, title: string, extra = '', withPreview = false) {
+  return `<button type="button" data-xn-button="icon" title="${escape(title)}" aria-label="${escape(title)}" ${extra}>${withPreview ? '<img alt="">' : ''}${icon(key)}</button>`;
 }
 export function save(item: DetailProduct) {
   return action('heart', `Save ${item.name}`, `data-save="${escape(item.slug)}" aria-pressed="false"`);

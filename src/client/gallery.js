@@ -6,6 +6,7 @@ export function installGallery(main, navigate) {
   function mountGallery(link) {
     const thumbs = [...main.querySelectorAll('.detail nav a')];
     const label = main.querySelector('h1').textContent;
+    const preview = main.querySelector('.palette button img');
 
     const slides = thumbs.map((a) => {
       const small = a.querySelector('img');
@@ -56,6 +57,7 @@ export function installGallery(main, navigate) {
         if (i === index) a.setAttribute('aria-current', 'true');
         else a.removeAttribute('aria-current');
       });
+      if (preview) preview.src = thumbs[index].querySelector('img').src;
       main.querySelector('.angle').textContent = thumbs[index].dataset.angle;
       link.href = thumbs[wrap(index + 1)].href;
       link.setAttribute('aria-label', `${label}, photo ${index + 1} of ${slides.length}. Next photo`);

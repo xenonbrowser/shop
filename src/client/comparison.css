@@ -260,28 +260,27 @@ li .fabric-count {
   margin-top: 0.2rem;
 }
 .garments {
-  grid-column: 1/-1;
   display: flex;
-  align-items: center;
-  width: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
   min-width: 0;
   padding: 0;
-  border: none;
+  border: 0;
   margin: 0;
-  flex-wrap: wrap;
-  gap: 2px;
 }
 .fabric-label {
-  font-size: 0.8rem;
-  color: var(--xn-color-text-secondary);
-  margin-right: auto;
-  line-height: 1.3;
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.65rem;
+  font-weight: 550;
+  margin-bottom: 0.25rem;
 }
 .fabric-label strong {
-  display: block;
-  font-size: 0.98rem;
-  font-weight: 500;
-  color: var(--xn-color-text);
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: var(--xn-color-text-secondary);
 }
 .garments label {
   position: relative;
@@ -319,17 +318,47 @@ li .fabric-count {
   object-fit: cover;
   border: 1px solid var(--xn-color-border-strong);
 }
-@media (max-width: 365px) {
-  .garments label {
-    width: 40px;
+
+/* Keep larger palettes balanced when the product column narrows. */
+@media (max-width: 1100px) {
+  .garments:has(label:nth-of-type(8):last-child) {
+    max-width: 188px;
   }
-  .fabric-label strong {
-    font-size: 0.88rem;
+  .garments:has(label:nth-of-type(9)) {
+    max-width: 236px;
   }
 }
 
-@media (max-width: 720px) and (min-height: 461px) {
-  .detail:has(.pair):has(.garments) .hero-photo {
-    width: min(100%, 420px, calc(100svh - 315px));
+.palette [data-expand] {
+  display: none;
+}
+@media (max-width: 720px) {
+  .palette {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(64px, 20vw, 92px);
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .palette button[data-expand] {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    overflow: hidden;
+    padding: 0;
+    color: var(--xn-brand-indigo-900);
+    background: var(--xn-brand-ice);
+    border-radius: var(--xn-radius-md);
+  }
+  .palette button[data-expand] svg {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 17px;
+    height: 17px;
+    border-radius: 4px;
+    padding: 2px;
+    background: var(--xn-brand-ice);
   }
 }

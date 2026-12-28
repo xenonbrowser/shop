@@ -35,11 +35,12 @@ it('builds local cover and gallery assets and embeds a thumbnail for the first r
     vi.stubGlobal('fetch', async (url: string) =>
       responses[url] ? new Response(new Uint8Array(responses[url])) : new Response(null, { status: 404 }),
     );
-    const [product, other] = await buildReview(
+    const [cover, product] = await buildReview(
       JSON.stringify([
         {
           ...listing,
           garment: 'Ink',
+          coverGarment: 'Pearl',
           alternatives: [
             {
               garment: 'Pearl',
@@ -51,10 +52,12 @@ it('builds local cover and gallery assets and embeds a thumbnail for the first r
       ]),
       dir,
     );
-    expect(other.listingSlug).toBe(product.slug);
-    expect(other.swatch).not.toBe(product.swatch);
-    expect(other.price).toBe('$26.00');
-    expect(other.photos[0].original).toBe(render);
+    expect(cover.slug).toBe('review-tee--pearl');
+    expect(product.slug).toBe('review-tee');
+    expect(cover.listingSlug).toBe(product.slug);
+    expect(cover.swatch).not.toBe(product.swatch);
+    expect(cover.price).toBe('$26.00');
+    expect(cover.photos[0].original).toBe(render);
     expect(product.price).toBe('$23.00');
     const photo = product.photos[0];
     expect(photo.original).toBe(original);
