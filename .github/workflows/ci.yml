@@ -87,6 +87,8 @@ jobs:
           node-version-file: .node-version
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Install Chromium and WebKit for the storefront tests
+        run: pnpm run browsers:install --with-deps
       - run: pnpm run check
 
   dependencies:

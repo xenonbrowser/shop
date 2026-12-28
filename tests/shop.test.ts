@@ -23,6 +23,7 @@ it('hands off a listing and the cart to the hosted shop using the minimum varian
   expect(html).toContain('href="' + merchant + '/cart"');
   expect(html).toContain('From $21.00');
   expect(html).toContain('A &amp; B');
+  expect(html).not.toContain('<script');
 });
 it('keeps a protected merchant closed without following the password redirect', async () => {
   const html = page(await catalog(async () => Response.redirect(merchant + '/password')));
@@ -34,7 +35,13 @@ it('drops unavailable and off-site destinations', async () => {
   expect(
     (
       await catalog(
-        feed([good, { ...product, available: false }, { ...product, url: '//other.example/products/demo' }]),
+        feed([
+          good,
+          { ...product, available: false },
+          { ...product, image: 'invalid' },
+          { ...product, url: '//other.example/products/demo' },
+          { ...product, image: 'https://cdn.fourthwall.com.example.org/demo.webp' },
+        ]),
       )
     ).map((p) => p.href),
   ).toEqual([merchant + good.url]);
@@ -44,4 +51,15 @@ it('preserves a removable escaped search without showing unrelated merchandise',
   expect(html).toContain('&quot;&gt;&lt;svg&gt;');
   expect(html).toContain('No matching products');
   expect(html).not.toContain('/products/test-tee');
+});
+
+it('retains valid USD options when a feed mixes currencies and malformed prices', async () => {
+  const variants = [
+    null,
+    { price: { cents: -1, currency_iso: 'USD' } },
+    { price: { cents: 55, currency_iso: 'EUR' } },
+    { price: { cents: 1599, currency_iso: 'USD' } },
+  ];
+  const [listing] = await catalog(feed([{ ...product, variants }]));
+  expect(listing.price).toBe('$15.99');
 });

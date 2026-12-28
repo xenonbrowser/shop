@@ -10,8 +10,8 @@ export function shell(main: string, mode: 'closed' | 'hosted' | 'preview', extra
     : mode === 'hosted'
       ? `<a data-xn-button="icon" href="${merchant}/cart" aria-label="Shopping cart" title="Shopping cart">${icon('bag')}</a>`
       : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><link rel="icon" href="${symbol}"><link rel="preload" href="/vendor/xenon-design/assets/fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/vendor/xenon-design/styles/index.css"><link rel="stylesheet" href="/shop.css">
- ${preview ? '<link rel="stylesheet" href="/client/detail.css"><link rel="stylesheet" href="/client/dialogs.css"><link rel="stylesheet" href="/client/comparison.css"><script type="module" src="/client/browse.js"></script>' : ''}</head>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><link rel="icon" href="${symbol}"><link rel="preload" href="/vendor/xenon-design/assets/fonts/Unbounded.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/vendor/xenon-design/styles/bundle.css"><link rel="stylesheet" href="/shop.css">
+ ${preview ? '<link rel="stylesheet" href="/client/style.css"><script type="module" src="/client/browse.js"></script>' : ''}</head>
 <body data-xn-surface="marketing"><a data-xn-skip-link href="#main">Skip to content</a>
 <header><a href="/" class="brand" data-xn-font="display"><img src="${symbol}" alt="">Xenon Shop</a>
 <a class="browser" href="https://xenonbrowser.com/" aria-label="Xenon Browser" title="Xenon Browser"><span>Xenon Browser</span>${icon('external')}</a>

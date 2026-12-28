@@ -1,6 +1,6 @@
 # Working on Xenon Shop
 
-Read [AGENTS.md](AGENTS.md) for the working agreement and publication boundaries. The shop uses Node's TypeScript support, server-rendered HTML, native browser modules and the pinned Xenon Design package. No framework build or store account is needed.
+Read [AGENTS.md](AGENTS.md) for the working agreement and publication boundaries. The shop uses Node's TypeScript support, server-rendered HTML, native browser modules and the pinned Xenon Design package. The demo builds its client automatically and needs no store account.
 
 ## Run a clean checkout
 
@@ -8,11 +8,12 @@ Use the Node major in [.node-version](.node-version) and the pnpm version in [pa
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm browsers:install
 git config core.hooksPath .githooks
 pnpm dev:demo
 ```
 
-Open [the local catalog](http://127.0.0.1:4173/) or [a product with an unavailable size](http://127.0.0.1:4173/?view=sample-ink-zip&pick=M). Set `PORT` to use another port. The demo watches server modules. Refresh after changing static files. Run `pnpm check` before handing off changes.
+Open [the local catalog](http://127.0.0.1:4173/) or [a product with an unavailable size](http://127.0.0.1:4173/?view=sample-ink-zip&pick=M). Set `PORT` to use another port. Node watches server modules and Vite rebuilds the demo client when its files change. Refresh after a rebuild. Run `pnpm check` before handing off changes.
 
 | Entry | What it exercises |
 | --- | --- |
@@ -21,6 +22,13 @@ Open [the local catalog](http://127.0.0.1:4173/) or [a product with an unavailab
 | `pnpm theme` | [The separate Fourthwall header generator](scripts/theme.ts). Saving a hosted theme is a publication step. |
 
 Both web entries use the same shell, catalog, filters and controls. The hosted entry takes product and cart links from the merchant configuration and public feed. The interactive demo adds richer detail data that the public feed adapter does not currently supply. Keep private review data outside the checkout's tracked files. Changes to the demo do not update an existing Vercel preview.
+
+## Package boundaries
+
+- Validate Fourthwall feed envelopes, products and USD variants with Zod on the server. A bad envelope fails the collection. A bad row or price only drops that row or price.
+- The shop has one server route. Keep shareable selections in the URL and use TanStack History in [browse.js](src/client/browse.js) to manage entries, Back and Forward. Keep focus, scroll and gallery behavior local to the appropriate component.
+- Use TanStack Query Core in [filters.js](src/client/filters.js) for request deduplication and reuse of server-rendered results. The preview count and submitted list must use the same key. Keep product and photo selections out of it.
+- Use Xenon Design tokens and controls for styling. Lightning CSS bundles the pinned styles on installation. Vite builds the interactive JS and CSS in [scripts/client.ts](scripts/client.ts). Run `pnpm build:client` to inspect compressed sizes. The hosted storefront renders without the interactive bundle.
 
 ## Component map
 

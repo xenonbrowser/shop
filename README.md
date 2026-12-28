@@ -8,7 +8,7 @@ The storefront reads public collection feeds on the server. The first available 
 
 Start with [the component map and development recipes](CONTRIBUTING.md). Run `pnpm dev:demo` after installation for a fully local interactive catalog with synthetic products.
 
-Use Node from `.node-version` and the pinned pnpm version. Run `pnpm install --frozen-lockfile`, `git config core.hooksPath .githooks`, then `pnpm dev`. The default view is closed. Run `pnpm check` before pushing. See [testing](docs/testing.md).
+Use Node from `.node-version` and the pinned pnpm version. Run `pnpm install --frozen-lockfile`, `git config core.hooksPath .githooks`, then `pnpm dev`. The default view is closed. Install the test browsers with `pnpm browsers:install` after setup or a Playwright update. Run `pnpm check` before pushing. See [testing](docs/testing.md).
 
 ## Hosting
 

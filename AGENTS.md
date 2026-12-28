@@ -6,7 +6,9 @@ Before editing, read the [working agreement](https://github.com/MaudeCode/.githu
 
 Keep product options, stock, cart, checkout and orders on Fourthwall. Use the pinned Xenon Design package for the visual system. Private previews, credentials and unpublished listings stay out of Git and production. Changing storefront availability, DNS, or deploying requires owner approval.
 
-Run `pnpm install --frozen-lockfile`, then `pnpm check`. Enable pre-push checks with `git config core.hooksPath .githooks`. Read [testing](docs/testing.md) before changing tests.
+Run `pnpm install --frozen-lockfile`, `pnpm browsers:install`, then `pnpm check`. Enable pre-push checks with `git config core.hooksPath .githooks`. Read [testing](docs/testing.md) before changing tests.
+
+The owner has approved adding needed packages while this shop is greenfield. Check the current stack in [CONTRIBUTING.md](CONTRIBUTING.md#package-boundaries) first. Pin direct dependencies, keep tooling development-only, update the lockfile and measure any change to the client bundle. This approval covers packages only.
 
 ## Before changing the shop
 

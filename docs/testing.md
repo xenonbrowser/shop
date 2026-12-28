@@ -2,7 +2,7 @@
 
 Run `pnpm check` for lint, formatting, types, Xenon Design source audit, tests and theme generation. Run a single failed test with `pnpm exec vitest run tests/shop.test.ts -t 'name'`.
 
-Use the feed fixture in the catalog tests to exercise the same input contract as the public collection feed. Use synthetic handles, images and amounts. Keep network, cookies, timers, accounts and saved cart state out of tests. Await the full response before asserting. Use the shared test rules with an empty baseline and the 30 second duration budget.
+Use the feed fixture in the catalog tests to exercise the same input contract as the public collection feed. Use synthetic handles, images and amounts. Keep remote services, personal browser profiles, accounts and real cart state out of tests. Await the full response before asserting. Use the shared test rules with an empty baseline and the 30 second duration budget.
 
 [Hosted tests](../tests/shop.test.ts) own public feed validation, escaping, the closed state and Fourthwall handoff. [Preview tests](../tests/preview.test.ts) own synthetic availability, query fragments and direct product routes. Run a focused case with `pnpm exec vitest run tests/preview.test.ts -t 'opens a photo link'`.
 
@@ -10,7 +10,11 @@ The pre-push hook runs the checks selected by [CI routing](../.github/ci-suites.
 
 ## Browser checks
 
-Browser interactions require a separate check. Use `pnpm dev:demo` and exercise the following with a keyboard, touch and reduced motion. Use Chromium and WebKit when available. Confirm the demo uses local resources.
+Install the pinned Playwright browsers once with `pnpm browsers:install`. On Linux runners use `pnpm run browsers:install --with-deps`. CI runs [the browser suite](../tests/browser.test.ts) as part of the storefront job in `pnpm check`. Either engine failing blocks CI Gate. Run just the browser suite with `pnpm test:browser`. Select a single failed scenario with its engine and name, for example `pnpm test:browser -t 'webkit storefront reuses a search count'`.
+
+[The browser fixture](../tests/browser.test-support.ts) builds the Vite client, starts the same local server as the demo on disposable ports and unsets the launch flag. Each scenario gets a clean browser context. Unexpected external requests, page errors, HTTP failures and horizontal overflow fail the check. No running development server or Fourthwall login is required.
+
+Chromium and WebKit exercise navigation, filtering, gallery and saved-item behavior. Native drag gestures use Chromium's touch protocol. For visual changes, use `pnpm dev:demo` to inspect the following states as well.
 
 1. Filter by two types, sort by price, choose a size, remove one chip, search for a missing product and clear filters.
 2. Open the Ink pullover, select M, choose Back and switch to Zip. The back view moves from the second photo to the third, M is unavailable and L shows the size-specific price.

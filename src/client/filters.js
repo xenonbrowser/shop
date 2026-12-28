@@ -1,33 +1,29 @@
+import { QueryClient } from '@tanstack/query-core';
 export const filters = (url) =>
   JSON.stringify(['collection', 'q', 'type', 'sort', 'size'].map((k) => url.searchParams.getAll(k)));
 
 export function installFilters(main, current, catalog, navigate) {
-  const resultCache = new Map([[filters(current), Promise.resolve(catalog)]]);
+  const cache = new QueryClient({
+    defaultOptions: { queries: { staleTime: Infinity, gcTime: 60000, retry: false, structuralSharing: false } },
+  });
+  const key = (url) => ['catalog', filters(url)];
+  cache.setQueryData(key(current), catalog);
   function resultsFor(url) {
-    const key = filters(url);
-    if (!resultCache.has(key)) {
-      const route = new URL(url);
-      route.searchParams.delete('view');
-      route.searchParams.delete('photo');
-      route.searchParams.delete('pick');
-      route.searchParams.set('fragment', 'catalog');
-      const result = fetch(route)
-        .then(async (response) => {
-          if (!response.ok) throw Error('Catalog unavailable');
-          const doc = document.createElement('template');
-          doc.innerHTML = await response.text();
-          const node = doc.content.querySelector('#main');
-          if (!node) throw Error('Missing catalog');
-          return node;
-        })
-        .catch((error) => {
-          resultCache.delete(key);
-          throw error;
-        });
-      if (resultCache.size >= 12) resultCache.delete(resultCache.keys().next().value);
-      resultCache.set(key, result);
-    }
-    return resultCache.get(key);
+    return cache.fetchQuery({
+      queryKey: key(url),
+      queryFn: async ({ signal }) => {
+        const route = new URL(url);
+        for (const name of ['view', 'photo', 'pick']) route.searchParams.delete(name);
+        route.searchParams.set('fragment', 'catalog');
+        const response = await fetch(route, { signal });
+        if (!response.ok) throw Error('Catalog unavailable');
+        const doc = document.createElement('template');
+        doc.innerHTML = await response.text();
+        const node = doc.content.querySelector('#main');
+        if (!node) throw Error('Missing catalog');
+        return node;
+      },
+    });
   }
   function formUrl(form) {
     const url = new URL(form.action);

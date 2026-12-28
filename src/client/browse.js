@@ -1,3 +1,7 @@
+import { createBrowserHistory } from '@tanstack/history';
+import './detail.css';
+import './dialogs.css';
+import './comparison.css';
 import { installGallery } from './gallery.js';
 import { installSaved } from './saved.js';
 import { installFilters, filters } from './filters.js';
@@ -5,7 +9,8 @@ import { sizeChoice, setSize } from './selection.js';
 const main = document.getElementById('main');
 const views = document.getElementById('views');
 let catalog = views.querySelector('template[data-catalog]')?.content ?? main.cloneNode(true);
-let current = new URL(location.href);
+const navigation = createBrowserHistory();
+let current = new URL(navigation.location.href, location.origin);
 let pending;
 history.scrollRestoration = 'manual';
 
@@ -18,7 +23,7 @@ const { syncSaved, savedDialog } = installSaved(templates);
 const resultsFor = installFilters(main, current, catalog, navigate);
 function snapshot() {
   return {
-    ...history.state,
+    ...navigation.location.state,
     y: scrollY,
     focus: [...main.querySelectorAll('a')].indexOf(document.activeElement),
   };
@@ -38,10 +43,14 @@ async function navigate(url, mode) {
     }
     const detail = templates.get(view);
     if (mode === 'push') {
-      history.replaceState(snapshot(), '', location.href);
-      history.pushState({ fromCatalog: !!detail && !current.searchParams.has('view') }, '', url);
+      // Commit the outgoing scroll position before TanStack batches the next entry.
+      navigation.replace(navigation.location.href, snapshot());
+      navigation.flush();
+      navigation.push(url.pathname + url.search + url.hash, {
+        fromCatalog: !!detail && !current.searchParams.has('view'),
+      });
     } else if (mode === 'photo' || mode === 'related') {
-      history.replaceState(snapshot(), '', url);
+      navigation.replace(url.pathname + url.search + url.hash, snapshot());
     }
     current = url;
     if (!photoOnly) {
@@ -53,7 +62,7 @@ async function navigate(url, mode) {
       main.replaceChildren(...source.cloneNode(true).childNodes);
       initPage();
       document.title = detail ? main.querySelector('h1').textContent + ' · Xenon Shop' : 'Xenon Shop';
-      const restore = mode === 'pop' ? history.state : null;
+      const restore = mode === 'pop' ? navigation.location.state : null;
       const target = restore && main.querySelectorAll('a')[restore.focus];
       main.tabIndex = -1;
       (target || main).focus({ preventScroll: true });
@@ -86,13 +95,16 @@ document.addEventListener('click', (event) => {
   if (url.origin !== location.origin || url.pathname !== '/' || (url.hash && url.hash !== '#catalog')) return;
   event.preventDefault();
   if (savedDialog.contains(a)) savedDialog.close();
-  if (a.matches('.return') && history.state?.fromCatalog) {
-    history.back();
+  if (a.matches('.return') && navigation.location.state.fromCatalog) {
+    navigation.back();
     return;
   }
   navigate(url, a.closest('.detail nav, .hero-photo') ? 'photo' : 'push');
 });
-addEventListener('popstate', () => navigate(new URL(location.href), 'pop'));
+navigation.subscribe(({ location: next, action }) => {
+  if (action.type === 'BACK' || action.type === 'FORWARD' || action.type === 'GO')
+    navigate(new URL(next.href, location.origin), 'pop');
+});
 function updateSequence() {
   const way = main.querySelector('.way');
   if (!way) return;
