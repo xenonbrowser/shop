@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
+import { gunzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { collections, priceLabel } from '../src/catalog.ts';
+import { previewCollections, priceLabel } from '../src/catalog.ts';
 import { categories, type DetailProduct, type Photo } from '../src/products.ts';
 
 const text = z.string().trim().min(1);
@@ -25,11 +26,12 @@ const item = variant.partial({ garment: true }).extend({
   alternatives: z.array(variant).default([]),
   coverGarment: text.optional(),
   slug: text.regex(/^[a-z0-9-]+$/),
-  collection: text.refine((value) => collections.some((group) => group.slug === value)),
+  collection: text.refine((value) => previewCollections.some((group) => group.slug === value)),
   name: text,
   type: z.enum(categoryKeys),
   fit: text,
   fabric: text,
+  concept: z.boolean().optional(),
   family: text.optional(),
   color: text.optional(),
   cut: text.optional(),
@@ -38,10 +40,13 @@ const item = variant.partial({ garment: true }).extend({
 function decode(raw: string | undefined) {
   if (!raw) throw Error('Missing SHOP_PREVIEW_CATALOG. Configure the protected Preview environment.');
   try {
+    const json = raw.startsWith('gzip:')
+      ? gunzipSync(Buffer.from(raw.slice(5), 'base64'), { maxOutputLength: 1024 * 1024 }).toString('utf8')
+      : raw;
     const rows = z
       .array(item)
       .min(1)
-      .parse(JSON.parse(raw))
+      .parse(JSON.parse(json))
       .flatMap(({ alternatives, coverGarment, ...base }) => {
         if (alternatives.length && !base.garment) throw Error();
         const colors = new Set([base.garment, ...alternatives.map((v) => v.garment)]);

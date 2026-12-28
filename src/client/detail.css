@@ -251,3 +251,11 @@ li [data-save] svg {
   line-height: 1.55;
   text-wrap: pretty;
 }
+
+.detail nav:has(a:only-child),
+.viewer-bar [hidden] {
+  display: none;
+}
+.detail:has(nav a:only-child) .hero-photo a {
+  cursor: zoom-in;
+}

@@ -1,4 +1,4 @@
-import { collections, priceLabel } from './catalog.ts';
+import { collections, previewCollections, priceLabel } from './catalog.ts';
 import { categories, clothingSizes, hasDetails, type Listing } from './products.ts';
 
 export const sortLabels: Record<string, string> = {
@@ -9,7 +9,9 @@ export const sortLabels: Record<string, string> = {
 const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 export function results(items: Listing[], query: URLSearchParams, interactive: boolean) {
-  const active = collections.filter((c) => items.some((p) => p.collection === c.slug));
+  const active = (interactive ? previewCollections : collections).filter((c) =>
+    items.some((p) => p.collection === c.slug),
+  );
   const chosen = active.find((c) => c.slug === query.get('collection'));
   const search = query.get('q')?.trim().slice(0, 100) ?? '';
   const types = Object.keys(categories).filter((k) => interactive && query.getAll('type').includes(k));

@@ -22,7 +22,7 @@ export function attachSwipe(link, step) {
       return;
     }
     moved = false;
-    if (e.pointerType === 'mouse' || link.closest('.magnified')) return;
+    if (e.pointerType === 'mouse' || link.closest('.magnified, [data-still]')) return;
     animation?.cancel();
     drag = {
       id: e.pointerId,

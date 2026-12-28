@@ -178,6 +178,20 @@ describe.each(['chromium', 'webkit'] as const)('%s storefront', (engine) => {
     );
   });
 
+  it('enlarges a single product photo without cycling back to itself', async () => {
+    await visit('/?view=sample-mat', async (page) => {
+      await page.getByRole('link', { name: 'Enlarge Sample Mat' }).tap();
+      const viewer = page.getByRole('dialog', { name: 'Product photo' });
+      await viewer.waitFor();
+      expect(await viewer.locator('[data-step]:visible').count()).toBe(0);
+      await viewer.getByRole('button', { name: 'Zoom photo' }).tap();
+      expect(await viewer.locator('.viewport').evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+      await page.keyboard.press('Escape');
+      await viewer.waitFor({ state: 'hidden' });
+      expect(new URL(page.url()).search).toBe('?view=sample-mat');
+    });
+  });
+
   it('moves the enlarged viewer with keys and retains the photo on Escape', async () => {
     await visit(
       '/?view=sample-mist-pullover',

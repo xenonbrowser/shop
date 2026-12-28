@@ -3,10 +3,16 @@ import { z } from 'zod';
 // Fourthwall's public JSON feeds are the only production source. The shop owns all purchase decisions.
 export const merchant = 'https://checkout.xenonbrowser.com';
 export const collections = [
-  { slug: 'racing-54', name: 'Racing 54' },
+  { slug: 'racing-54', name: 'Racing 54', intro: 'Xenon’s atomic number, worn on the sleeve.' },
   { slug: 'essentials', name: 'Essentials' },
   { slug: 'signature', name: 'Signature' },
   { slug: 'workspace', name: 'Workspace' },
+];
+
+// Review-only collections must never cause another public feed request.
+export const previewCollections = [
+  { slug: 'parallax', name: 'Parallax', intro: 'The Xenon mark in orbit.' },
+  ...collections,
 ];
 
 export type Product = {

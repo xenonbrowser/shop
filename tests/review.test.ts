@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 import { mkdtempDisposable } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -20,7 +21,7 @@ const listing = {
   photos: [{ angle: 'Front', original }],
 };
 
-it('builds local cover and gallery assets and embeds a thumbnail for the first render', async () => {
+it.each(['json', 'gzip'])('prepares a garment cover and gallery from a %s review catalog', async (format) => {
   await using output = await mkdtempDisposable(join(tmpdir(), 'review-'));
   const dir = output.path;
   try {
@@ -35,23 +36,22 @@ it('builds local cover and gallery assets and embeds a thumbnail for the first r
     vi.stubGlobal('fetch', async (url: string) =>
       responses[url] ? new Response(new Uint8Array(responses[url])) : new Response(null, { status: 404 }),
     );
-    const [cover, product] = await buildReview(
-      JSON.stringify([
-        {
-          ...listing,
-          garment: 'Ink',
-          coverGarment: 'Pearl',
-          alternatives: [
-            {
-              garment: 'Pearl',
-              photos: [{ angle: 'Front', original: render }],
-              options: [{ key: 'M', size: 'M', stock: true, cents: 2600 }],
-            },
-          ],
-        },
-      ]),
-      dir,
-    );
+    const json = JSON.stringify([
+      {
+        ...listing,
+        garment: 'Ink',
+        coverGarment: 'Pearl',
+        alternatives: [
+          {
+            garment: 'Pearl',
+            photos: [{ angle: 'Front', original: render }],
+            options: [{ key: 'M', size: 'M', stock: true, cents: 2600 }],
+          },
+        ],
+      },
+    ]);
+    const raw = format === 'json' ? json : 'gzip:' + gzipSync(json).toString('base64');
+    const [cover, product] = await buildReview(raw, dir);
     expect(cover.slug).toBe('review-tee--pearl');
     expect(product.slug).toBe('review-tee');
     expect(cover.listingSlug).toBe(product.slug);
