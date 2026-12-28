@@ -7,9 +7,9 @@
     "prepare": "node scripts/vendor.ts",
     "dev": "node scripts/dev.ts",
     "check": "pnpm run lint && pnpm run fmt:check && pnpm run typecheck && pnpm run design:check && pnpm run test && pnpm run theme",
-    "lint": "oxlint --deny-warnings src scripts api tests",
-    "fmt": "oxfmt src scripts api public tests",
-    "fmt:check": "oxfmt --check src scripts api public tests",
+    "lint": "oxlint --deny-warnings src scripts api tests vercel.ts",
+    "fmt": "oxfmt src scripts api public tests vercel.ts",
+    "fmt:check": "oxfmt --check src scripts api public tests vercel.ts",
     "typecheck": "tsc --noEmit",
     "test": "maudecode-ci rules --config .github/test-rules.json && vitest run && maudecode-ci test-durations --config .github/test-durations.json dist/junit.xml",
     "theme": "node scripts/theme.ts",
@@ -17,7 +17,8 @@
     "design:check": "node scripts/design.ts",
     "browsers:install": "playwright-core install chromium-headless-shell webkit",
     "test:browser": "vitest run tests/browser.test.ts",
-    "build:client": "node scripts/client.ts"
+    "build:client": "node scripts/client.ts",
+    "build:vercel": "node scripts/build-vercel.ts"
   },
   "devDependencies": {
     "@maudecode/ci": "github:MaudeCode/.github#87259bad6daa0d63473225e7de1ee69fde0e5cd0",

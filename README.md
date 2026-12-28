@@ -10,6 +10,12 @@ Start with [the component map and development recipes](CONTRIBUTING.md). Run `pn
 
 Use Node from `.node-version` and the pinned pnpm version. Run `pnpm install --frozen-lockfile`, `git config core.hooksPath .githooks`, then `pnpm dev`. The default view is closed. Install the test browsers with `pnpm browsers:install` after setup or a Playwright update. Run `pnpm check` before pushing. See [testing](docs/testing.md).
 
+## Pull request previews
+
+Open the Vercel deployment on the pull request. Each eligible branch push builds the interactive demo with synthetic products and ordering disabled. The preview uses the same [renderer](src/preview.ts) and [sample data](scripts/demo.ts) as `pnpm dev:demo`. Protection stays enabled, so fork contributions may require approval and reviewers may need to sign in. Private catalog previews are separate.
+
+[The Vercel configuration](vercel.ts) routes preview requests to [the preview function](api/preview.ts). It skips automatic deployments from `main`. The project also skips non-preview Git builds through its Ignored Build Step. A production launch requires separate approval.
+
 ## Hosting
 
 The Vercel entry point serves the catalog at the root and local assets from `public/`. Host this project on a different origin from the merchant domain in [catalog.ts](src/catalog.ts). The merchant domain must point at Fourthwall for product and cart links to work. No admin API credentials are needed.

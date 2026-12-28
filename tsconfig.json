@@ -11,12 +11,16 @@
     "types": [
       "node"
     ],
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "typeRoots": [
+      "./node_modules/@types"
+    ]
   },
   "include": [
     "src",
     "scripts",
     "tests",
-    "api"
+    "api",
+    "vercel.ts"
   ]
 }

@@ -2,9 +2,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import shop from '../api/shop.ts';
-import { previewPage } from '../src/preview.ts';
 import { illustrations } from './sample-art.ts';
-import { samples } from './demo.ts';
+import { serveDemo } from './demo.ts';
 
 const media: Record<string, string> = {
   '.svg': 'image/svg+xml',
@@ -17,9 +16,7 @@ export function createShopServer(demo: boolean) {
     const { pathname: path, searchParams } = new URL(req.url ?? '/', 'http://localhost');
     if (path === '/') {
       if (!demo) return shop(req, res);
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-      res.end(previewPage(samples, searchParams));
-      return;
+      return serveDemo(searchParams, res);
     }
     const illustration = demo && illustrations.get(path);
     if (illustration) {
