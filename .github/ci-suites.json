@@ -26,7 +26,7 @@
         "scripts/**",
         "api/**",
         "tests/**",
-        "vercel.json",
+        "vercel.ts",
         "tsconfig.json",
         "vitest.config.ts",
         ".ox*.json",

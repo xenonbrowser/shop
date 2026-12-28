@@ -1,4 +1,7 @@
-import { it, expect } from 'vitest';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import preview from '../api/preview.ts';
+import { it, expect, vi } from 'vitest';
 import { samples } from '../scripts/demo.ts';
 import { results } from '../src/filters.ts';
 import { previewPage } from '../src/preview.ts';
@@ -24,4 +27,31 @@ it('opens a photo link with the matching angle and a return path to the filtered
   expect(main).toContain('aria-label="M unavailable" disabled');
   expect(html).toContain('data-product="sample-mist-zip"');
   expect(html).not.toContain('/cart');
+});
+
+it.each(['preview', 'production', 'development', undefined])('isolates the demo endpoint in %s', async (env) => {
+  vi.stubEnv('VERCEL_ENV', env);
+  const server = createServer(preview);
+  try {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const address = server.address();
+    if (!address || typeof address === 'string') throw Error('Missing local preview endpoint');
+    const response = await fetch(
+      'http://127.0.0.1:' + address.port + '/api/preview?view=sample-ink-zip&photo=2&demo=true',
+      { headers: { Connection: 'close' } },
+    );
+    const html = await response.text();
+    if (env === 'preview') {
+      expect(response.status).toBe(200);
+      expect(html).toContain('<title>Sample Ink Zip · Xenon Shop</title>');
+      expect(response.headers.get('cache-control')).toContain('no-store');
+    } else {
+      expect(response.status).toBe(404);
+      expect(html).toBe('');
+    }
+  } finally {
+    vi.unstubAllEnvs();
+    await server[Symbol.asyncDispose]();
+  }
 });

@@ -8,6 +8,10 @@ Use the feed fixture in the catalog tests to exercise the same input contract as
 
 The pre-push hook runs the checks selected by [CI routing](../.github/ci-suites.json). CI runs `pnpm check` for storefront changes. The design audit scans source and public files, allowing the generated package under `vendor/xenon-design`. Oxlint checks browser module globals. Strict TypeScript checks server, tooling and test code.
 
+## Vercel previews
+
+Run `pnpm build:preview` to assemble the catalog styles, client bundle and sample illustrations in `dist/preview`. The browser suite exercises the shared renderer locally. The endpoint tests check that direct requests to the preview function return 404 outside Vercel Preview. On the PR, confirm the Vercel deployment matches the commit, then open a product and apply a filter. The preview must never require a merchant login.
+
 ## Browser checks
 
 Install the pinned Playwright browsers once with `pnpm browsers:install`. On Linux runners use `pnpm run browsers:install --with-deps`. CI runs [the browser suite](../tests/browser.test.ts) as part of the storefront job in `pnpm check`. Either engine failing blocks CI Gate. Run just the browser suite with `pnpm test:browser`. Select a single failed scenario with its engine and name, for example `pnpm test:browser -t 'webkit storefront reuses a search count'`.
