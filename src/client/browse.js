@@ -1,3 +1,4 @@
+import './hero.js';
 import { createBrowserHistory } from '@tanstack/history';
 import './detail.css';
 import './dialogs.css';

@@ -19,6 +19,25 @@ describe.each(['chromium', 'webkit'] as const)('%s storefront', (engine) => {
     );
   });
 
+  it('respects reduced motion and cycles the featured collection together with its links', async () => {
+    await visit('/', async (page) => {
+      await page.clock.install();
+      const heading = page.getByRole('heading', { level: 1 });
+      await page.clock.fastForward(8000);
+      expect(await heading.textContent()).toBe('Racing 54');
+      await page.getByRole('button', { name: 'Play collection rotation' }).click();
+      await page.clock.fastForward(8000);
+      expect(await heading.textContent()).toBe('Workspace');
+      await page.getByRole('button', { name: 'Next collection' }).click();
+      await page.clock.fastForward(8000);
+      expect(await heading.textContent()).toBe('Racing 54');
+      await page.getByRole('button', { name: 'Previous collection' }).click();
+      await page.getByRole('link', { name: 'Explore Workspace' }).click();
+      await page.locator('.count').filter({ hasText: '1 item' }).waitFor();
+      expect(new URL(page.url()).searchParams.get('collection')).toBe('workspace');
+    });
+  });
+
   if (engine === 'chromium') {
     it('swipes in both directions and lets vertical drags scroll the page', async () => {
       await visit('/?view=sample-ink-pullover', async (page) => {

@@ -37,7 +37,7 @@ Both web entries use the same shell, catalog, filters and controls. The hosted e
 | Collection order and merchant links | [Catalog adapter](src/catalog.ts) | Validate feed records before rendering. Keep money in integer cents until `priceLabel`. |
 | Product attributes and categories | [Product model](src/products.ts) | Define one category key, section and display name. Each photo owns its angle, thumbnail, display image and original. |
 | Search, availability and order | [Query and results](src/filters.ts) | The server returns matching rows, price for the selected size and normalized query state. |
-| Header, footer and closed state | [Page shell](src/page.ts) | Only the interactive entry loads browser modules. |
+| Header, footer and closed state | [Page shell](src/page.ts) | Both entries use the [hero controls](src/client/hero.js). Only Preview loads the full browsing client. |
 | Hero, collection or product row | [Catalog components](src/components/catalog.ts) | Use the shared photo and product row renderers. |
 | Icon, action or custom dropdown | [UI primitives](src/components/ui.ts) | Escape text and attributes. Only pass constant markup as extra button attributes. |
 | Filter popup, count and removable chips | [Filter panel](src/components/filters.ts) and [form behavior](src/client/filters.js) | Keep repeated type parameters and remove one chip at a time. |
@@ -49,13 +49,13 @@ Both web entries use the same shell, catalog, filters and controls. The hosted e
 
 ## Add a collection or product
 
-1. For real products use Fourthwall. A new public listing in a configured collection needs no hardcoded row. For a new collection, add its feed slug and label once in [catalog.ts](src/catalog.ts). The first populated group supplies the hero.
-2. To exercise a new shape locally, extend [the sample catalog](scripts/demo.ts). Give a detail product a unique slug, a known collection and category, at least one option and at least one photo. Keep the same angle names across related styles even when the image order changes. Use the same family for products that can switch color or cut.
+1. Follow [the catalog update workflow](README.md#update-merchandise-without-deploying). No code change is needed to add a product, line or type. Keep new catalog entries out of Git. The hero rotates through populated groups in display order.
+2. To exercise a new shape locally, extend [the sample catalog](scripts/demo.ts). Give a detail product a unique slug, collection and category slugs, at least one option and at least one photo. Keep the same angle names across related styles even when the image order changes. Use the same family for products that can switch color or cut.
 3. Check the filtered list, direct product link, unavailable size, saved comparison and Back navigation. Include a synthetic feed case in [the hosted tests](tests/shop.test.ts) if the adapter changed.
 
 ## Add a filter or action
 
-For a type within an existing section, add an entry to `categories`. The filter group and searchable type name come from that entry. For a new filter dimension, update `results`, the panel and chip, and the query keys in the browser's `filters` helper. Verify a direct URL and an in-page change produce the same rows. Check that clearing the filter preserves the others.
+Set `section` and `typeName` in the review data for new filter groups and searchable type names. For a new filter dimension, update `results`, the panel and chip, and the query keys in the browser's `filters` helper. Verify a direct URL and an in-page change produce the same rows. Check that clearing the filter preserves the others.
 
 For a new action, reuse `action` and an existing icon where possible. Register the event once in the owning browser module because navigation replaces the main content. Use a link for navigation. Use the shared picker for choices. A submit label can show the actual result count.
 

@@ -10,7 +10,7 @@ The pre-push hook runs the checks selected by [CI routing](../.github/ci-suites.
 
 ## Vercel previews
 
-The protected Preview build needs `SHOP_PREVIEW_CATALOG`. Keep the snapshot out of local development and CI. [Image tests](../tests/review.test.ts) supply generated images through a mock CDN. The build writes web assets to `dist/site` and the function-only catalog to `dist/review.json`. Run `VERCEL_ENV=production pnpm build:vercel` locally to verify the same directory contains only public assets. The browser suite exercises the shared renderer locally. The endpoint tests check that direct requests to the preview function return 404 outside Vercel Preview. On the PR, confirm the Vercel deployment matches the commit, then open a product and apply a filter. Verify the product photos match Fourthwall, including the thumbnail strip and full-resolution view. Never copy private product data or share links into test output or a PR.
+Both builds run without a catalog. [Image tests](../tests/review.test.ts) use generated photos and a mock CDN. Endpoint tests vary the private manifest behind the same URL and check that media and listings are unavailable outside Preview. Run `VERCEL_ENV=preview pnpm build:vercel` and `VERCEL_ENV=production pnpm build:vercel` separately. Neither output should contain the catalog or its photos. Preview adds the browsing client. Production includes only the shared hero module. On the PR, confirm the Vercel deployment matches the commit, then open a product and apply a filter. Verify the product photos match Fourthwall, including the thumbnail strip and full-resolution view. Never copy private product data or share links into test output or a PR.
 
 ## Browser checks
 

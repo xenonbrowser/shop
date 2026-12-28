@@ -1,5 +1,5 @@
-import { collections, previewCollections, priceLabel } from './catalog.ts';
-import { categories, clothingSizes, hasDetails, type Listing } from './products.ts';
+import { collectionFor, collections, previewCollections, priceLabel } from './catalog.ts';
+import { categoryFor, clothingSizes, hasDetails, type Listing } from './products.ts';
 
 export const sortLabels: Record<string, string> = {
   low: 'Price, low to high',
@@ -9,9 +9,10 @@ export const sortLabels: Record<string, string> = {
 const clean = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 
 export function results(items: Listing[], query: URLSearchParams, interactive: boolean) {
-  const active = (interactive ? previewCollections : collections).filter((c) =>
-    items.some((p) => p.collection === c.slug),
-  );
+  const groups = new Map(items.map((item) => [item.collection, collectionFor(item)]));
+  const order = (interactive ? previewCollections : collections).map((c) => c.slug);
+  const active = [...new Set([...order, ...groups.keys()])].flatMap((key) => groups.get(key) ?? []);
+  const categories = Object.fromEntries(items.filter(hasDetails).map((item) => [item.type, categoryFor(item)]));
   const chosen = active.find((c) => c.slug === query.get('collection'));
   const search = query.get('q')?.trim().slice(0, 100) ?? '';
   const types = Object.keys(categories).filter((k) => interactive && query.getAll('type').includes(k));
@@ -54,6 +55,6 @@ export function results(items: Listing[], query: URLSearchParams, interactive: b
           ? (a.cents - b.cents) * (sort === 'low' ? 1 : -1)
           : 0,
     );
-  return { active, chosen, search, types, size, sort, params, rows, garmentCounts, interactive };
+  return { categories, active, chosen, search, types, size, sort, params, rows, garmentCounts, interactive };
 }
 export type Results = ReturnType<typeof results>;

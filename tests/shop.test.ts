@@ -9,12 +9,14 @@ const product = {
   image: 'https://cdn.fourthwall.com/demo.webp',
   variants: [{ price: { cents: 2400, currency_iso: 'USD' } }, { price: { cents: 2100, currency_iso: 'USD' } }],
 };
-function feed(rows: unknown[]) {
+function feed(rows: unknown[], all: unknown[] = []) {
   return vi.fn<typeof fetch>(async (input, options) => {
     if (options?.redirect !== 'manual') throw Error('Unexpected redirect mode');
     return String(input) === merchant + '/collections/essentials.json'
       ? Response.json({ handle: 'essentials', current_page: 1, products: rows })
-      : new Response(null, { status: 404 });
+      : String(input) === merchant + '/collections/all.json'
+        ? Response.json({ handle: 'all', current_page: 1, products: all })
+        : new Response(null, { status: 404 });
   });
 }
 it('hands off a listing and the cart to the hosted shop using the minimum variant price', async () => {
@@ -62,4 +64,22 @@ it('retains valid USD options when a feed mixes currencies and malformed prices'
   ];
   const [listing] = await catalog(feed([{ ...product, variants }]));
   expect(listing.price).toBe('$15.99');
+});
+
+it('discovers new public products without duplicating curated rows', async () => {
+  const items = await catalog(
+    feed(
+      [product],
+      [
+        product,
+        { ...product, title: 'Ice Field · Case', url: '/products/case' },
+        { ...product, title: 'Bag', url: '/products/bag' },
+      ],
+    ),
+  );
+  expect(items.map((item) => item.collection)).toEqual(['essentials', 'ice-field', 'all']);
+  const html = page(items, new URLSearchParams('collection=ice-field'));
+  expect(html).toContain('<h2>Ice Field</h2>');
+  expect(html).toContain('/products/case');
+  expect(html).not.toContain('/products/bag');
 });

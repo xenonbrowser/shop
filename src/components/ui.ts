@@ -8,6 +8,8 @@ const paths = {
   zoom: 'M16 16l5 5M18 10a8 8 0 11-16 0 8 8 0 0116 0M6 10h8M10 6v8',
   left: 'M19 12H5m6-6-6 6 6 6',
   bag: 'M4 7h16l1 14H3L4 7Zm5 2V6a3 3 0 116 0v3',
+  pause: 'M8 5v14M16 5v14',
+  play: 'M7 4l12 8-12 8Z',
   arrow: 'M5 12h14m-6-6 6 6-6 6',
   filter: 'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 11-4 0 2 2 0 014 0Zm6 10a2 2 0 11-4 0 2 2 0 014 0Z',
   close: 'M6 6l12 12M6 18 18 6',
@@ -24,8 +26,14 @@ export function url(slug: string, query: string) {
   return '/' + (params.size ? '?' + escape(params.toString()) : '') + '#catalog';
 }
 
-export function action(key: keyof typeof paths, title: string, extra = '', withPreview = false) {
-  return `<button type="button" data-xn-button="icon" title="${escape(title)}" aria-label="${escape(title)}" ${extra}>${withPreview ? '<img alt="">' : ''}${icon(key)}</button>`;
+export function action(
+  key: keyof typeof paths,
+  title: string,
+  extra = '',
+  withPreview = false,
+  alternate?: keyof typeof paths,
+) {
+  return `<button type="button" data-xn-button="icon" title="${escape(title)}" aria-label="${escape(title)}" ${extra}>${withPreview ? '<img alt="">' : ''}${icon(key)}${alternate ? icon(alternate) : ''}</button>`;
 }
 export function save(item: DetailProduct) {
   return action('heart', `Save ${item.name}`, `data-save="${escape(item.slug)}" aria-pressed="false"`);

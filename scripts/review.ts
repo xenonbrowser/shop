@@ -1,10 +1,9 @@
 import { createHash } from 'node:crypto';
 import { mkdir } from 'node:fs/promises';
-import { gunzipSync } from 'node:zlib';
 import sharp from 'sharp';
 import { z } from 'zod';
-import { previewCollections, priceLabel } from '../src/catalog.ts';
-import { categories, type DetailProduct, type Photo } from '../src/products.ts';
+import { priceLabel } from '../src/catalog.ts';
+import { type DetailProduct, type Photo } from '../src/products.ts';
 
 const text = z.string().trim().min(1);
 const option = z.object({ key: text, size: text, cents: z.int().nonnegative(), stock: z.boolean() });
@@ -21,14 +20,18 @@ const variant = z.object({
   photos: z.tuple([photo], photo),
   options: z.tuple([option], option).refine((options) => options.some((o) => o.stock)),
 });
-const categoryKeys = Object.keys(categories) as (keyof typeof categories)[];
+const slug = text.regex(/^[a-z0-9-]+$/);
 const item = variant.partial({ garment: true }).extend({
   alternatives: z.array(variant).default([]),
   coverGarment: text.optional(),
-  slug: text.regex(/^[a-z0-9-]+$/),
-  collection: text.refine((value) => previewCollections.some((group) => group.slug === value)),
+  slug,
+  collection: slug,
   name: text,
-  type: z.enum(categoryKeys),
+  type: slug,
+  collectionName: text.optional(),
+  collectionIntro: text.optional(),
+  typeName: text.optional(),
+  section: text.optional(),
   fit: text,
   fabric: text,
   concept: z.boolean().optional(),
@@ -37,40 +40,37 @@ const item = variant.partial({ garment: true }).extend({
   cut: text.optional(),
 });
 
-function decode(raw: string | undefined) {
-  if (!raw) throw Error('Missing SHOP_PREVIEW_CATALOG. Configure the protected Preview environment.');
+export function parseItems(input: unknown) {
+  const result = z.array(item).min(1).safeParse(input);
+  if (!result.success) throw Error('Invalid review catalog. Check the private listing schema.');
+  return result.data;
+}
+function expand(items: ReturnType<typeof parseItems>) {
   try {
-    const json = raw.startsWith('gzip:')
-      ? gunzipSync(Buffer.from(raw.slice(5), 'base64'), { maxOutputLength: 1024 * 1024 }).toString('utf8')
-      : raw;
-    const rows = z
-      .array(item)
-      .min(1)
-      .parse(JSON.parse(json))
-      .flatMap(({ alternatives, coverGarment, ...base }) => {
-        if (alternatives.length && !base.garment) throw Error();
-        const colors = new Set([base.garment, ...alternatives.map((v) => v.garment)]);
-        if (colors.size !== alternatives.length + 1) throw Error();
-        const choices = [
-          { ...base, listingSlug: base.slug },
-          ...alternatives.map((v) => {
-            const suffix = v.garment.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-            return { ...base, ...v, listingSlug: base.slug, slug: base.slug + '--' + suffix };
-          }),
-        ];
-        // The first matching garment supplies the catalog photo. Keep every original slug stable.
-        if (coverGarment) {
-          const index = choices.findIndex((choice) => choice.garment === coverGarment);
-          if (index < 0) throw Error();
-          choices.unshift(...choices.splice(index, 1));
-        }
-        return choices;
-      });
+    const rows = items.flatMap(({ alternatives, coverGarment, ...base }) => {
+      if (alternatives.length && !base.garment) throw Error();
+      const colors = new Set([base.garment, ...alternatives.map((v) => v.garment)]);
+      if (colors.size !== alternatives.length + 1) throw Error();
+      const choices = [
+        { ...base, listingSlug: base.slug },
+        ...alternatives.map((v) => {
+          const suffix = v.garment.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          return { ...base, ...v, listingSlug: base.slug, slug: base.slug + '--' + suffix };
+        }),
+      ];
+      // The first matching garment supplies the catalog photo. Keep every original slug stable.
+      if (coverGarment) {
+        const index = choices.findIndex((choice) => choice.garment === coverGarment);
+        if (index < 0) throw Error();
+        choices.unshift(...choices.splice(index, 1));
+      }
+      return choices;
+    });
     if (new Set(rows.map((row) => row.slug)).size === rows.length) return rows;
   } catch {
     // Validation errors and fetch exceptions can contain unpublished product data.
   }
-  throw Error('Invalid SHOP_PREVIEW_CATALOG. Check the private snapshot schema and unique slugs.');
+  throw Error('Invalid review catalog. Check garment choices and unique slugs.');
 }
 
 async function preparePhoto(input: z.infer<typeof photo>, cover: boolean, dir: string): Promise<Photo> {
@@ -107,23 +107,36 @@ async function fabricSample(cover: string) {
   return 'data:image/webp;base64,' + pixels.toString('base64');
 }
 
-export async function buildReview(raw: string | undefined, dir: string) {
-  const rows = decode(raw);
+export async function buildReview(items: ReturnType<typeof parseItems>, dir: string, previous: DetailProduct[] = []) {
+  const rows = expand(items);
+  const prepared = new Map(
+    previous.flatMap((p) =>
+      p.photos.map(
+        (photo, i) => [photo.original, { photo, cover: i === 0, swatch: i === 0 ? p.swatch : undefined }] as const,
+      ),
+    ),
+  );
+  function prepare(input: z.infer<typeof photo>, cover: boolean) {
+    const prior = prepared.get(input.original);
+    return prior && (!cover || (prior.cover && prior.swatch))
+      ? { ...prior.photo, angle: input.angle }
+      : preparePhoto(input, cover, dir);
+  }
   await Promise.all(['photos', 'small'].map((name) => mkdir(dir + '/' + name, { recursive: true })));
   const catalog: DetailProduct[] = [];
   for (const [index, row] of rows.entries()) {
     const [first, ...rest] = row.photos;
     try {
       const photos: [Photo, ...Photo[]] = await Promise.all([
-        preparePhoto(first, true, dir),
-        ...rest.map((p) => preparePhoto(p, false, dir)),
+        prepare(first, true),
+        ...rest.map((p) => prepare(p, false)),
       ]);
       const prices = new Set(row.options.filter((o) => o.stock).map((o) => o.cents));
       const cents = Math.min(...prices);
       const image = photos[0].full;
       catalog.push({
         ...row,
-        swatch: row.garment ? await fabricSample(dir + image) : undefined,
+        swatch: prepared.get(first.original)?.swatch ?? (await fabricSample(dir + image)),
         photos,
         cents,
         price: (prices.size > 1 ? 'From ' : '') + priceLabel(cents),

@@ -4,7 +4,7 @@ export const filters = (url) =>
 
 export function installFilters(main, current, catalog, navigate) {
   const cache = new QueryClient({
-    defaultOptions: { queries: { staleTime: Infinity, gcTime: 60000, retry: false, structuralSharing: false } },
+    defaultOptions: { queries: { staleTime: 30000, gcTime: 60000, retry: false, structuralSharing: false } },
   });
   const key = (url) => ['catalog', filters(url)];
   cache.setQueryData(key(current), catalog);
@@ -16,7 +16,11 @@ export function installFilters(main, current, catalog, navigate) {
         for (const name of ['view', 'photo', 'pick']) route.searchParams.delete(name);
         route.searchParams.set('fragment', 'catalog');
         const response = await fetch(route, { signal });
-        if (!response.ok) throw Error('Catalog unavailable');
+        if (
+          !response.ok ||
+          (response.headers.get('X-Catalog-Revision') ?? '') !== document.getElementById('views').dataset.revision
+        )
+          throw Error('Catalog unavailable');
         const doc = document.createElement('template');
         doc.innerHTML = await response.text();
         const node = doc.content.querySelector('#main');

@@ -18,7 +18,8 @@
     "browsers:install": "playwright-core install chromium-headless-shell webkit",
     "test:browser": "vitest run tests/browser.test.ts",
     "build:client": "node scripts/client.ts",
-    "build:vercel": "node scripts/build-vercel.ts"
+    "build:vercel": "node scripts/build-vercel.ts",
+    "catalog": "node scripts/publish-catalog.ts"
   },
   "devDependencies": {
     "@maudecode/ci": "github:MaudeCode/.github#87259bad6daa0d63473225e7de1ee69fde0e5cd0",
@@ -37,6 +38,7 @@
   "dependencies": {
     "@tanstack/history": "1.162.6",
     "@tanstack/query-core": "5.108.9",
+    "@vercel/blob": "3.0.1",
     "zod": "4.6.7"
   }
 }

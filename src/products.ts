@@ -1,12 +1,12 @@
-import type { Product } from './catalog.ts';
+import { displayName, type Product } from './catalog.ts';
 
-export const categories = {
+const categories = {
   hoodies: ['Apparel', 'Pullover hoodies'],
   'zip-hoodies': ['Apparel', 'Zip hoodies'],
   'quarter-zips': ['Apparel', 'Quarter-zips'],
   tees: ['Apparel', 'T-shirts'],
   'long-sleeves': ['Apparel', 'Long sleeves'],
-  crewnecks: ['Apparel', 'Crewnecks'],
+  crewnecks: ['Apparel', 'Crew necks'],
   polos: ['Apparel', 'Polos'],
   jerseys: ['Apparel', 'Jerseys'],
   joggers: ['Apparel', 'Joggers'],
@@ -27,7 +27,9 @@ export type Photo = { angle: string; thumbnail: string; full: string; original: 
 export type Option = { key: string; size: string; cents: number; stock: boolean };
 export type DetailProduct = Product & {
   slug: string;
-  type: keyof typeof categories;
+  type: string;
+  typeName?: string;
+  section?: string;
   small: string;
   cents: number;
   photos: [Photo, ...Photo[]];
@@ -46,4 +48,9 @@ export type DetailProduct = Product & {
 export type Listing = Product | DetailProduct;
 export function hasDetails(item: Listing): item is DetailProduct {
   return 'slug' in item;
+}
+
+export function categoryFor(item: DetailProduct) {
+  const defaults = Object.hasOwn(categories, item.type) ? categories[item.type as keyof typeof categories] : undefined;
+  return [item.section ?? defaults?.[0] ?? 'Other', item.typeName ?? defaults?.[1] ?? displayName(item.type)] as const;
 }

@@ -11,7 +11,8 @@ const policy = [
   "form-action 'self'",
   "frame-ancestors 'none'",
 ];
-if (preview) policy.push("script-src 'self'", "connect-src 'self'");
+policy.push("script-src 'self'");
+if (preview) policy.push("connect-src 'self'");
 
 const headers = [
   {
@@ -30,7 +31,11 @@ export const config = {
   installCommand: 'pnpm install --frozen-lockfile',
   buildCommand: 'pnpm build:vercel',
   outputDirectory: 'dist/site',
-  functions: { 'api/preview.ts': { includeFiles: 'dist/review.json' } },
-  rewrites: preview ? [{ source: '/', destination: '/api/preview' }] : [{ source: '/', destination: '/api/shop' }],
+  rewrites: preview
+    ? [
+        { source: '/', destination: '/api/preview' },
+        { source: '/:folder(photos|small)/:file', destination: '/api/preview?asset=:folder/:file' },
+      ]
+    : [{ source: '/', destination: '/api/shop' }],
   headers,
 };
