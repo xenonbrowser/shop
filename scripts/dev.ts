@@ -1,20 +1,11 @@
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { extname } from 'node:path';
-import shop from '../api/shop.ts';
-const media: Record<string, string> = { '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.css': 'text/css' };
-createServer(async (req, res) => {
-  const path = new URL(req.url ?? '/', 'http://localhost').pathname;
-  if (path === '/') return shop(req, res);
-  const type = media[extname(path)];
-  if (type && (path === '/shop.css' || path.startsWith('/vendor/xenon-design/'))) {
-    const file = await readFile('public' + path).catch(() => null);
-    if (file) {
-      res.writeHead(200, { 'Content-Type': type });
-      res.end(file);
-      return;
-    }
-  }
-  res.writeHead(404);
-  res.end();
-}).listen(4173, '127.0.0.1');
+import { createShopServer } from './server.ts';
+
+const demo = process.argv.includes('--demo');
+if (demo) {
+  const { buildClient } = await import('./client.ts');
+  await buildClient(true);
+}
+const port = Number(process.env.PORT ?? 4173);
+createShopServer(demo).listen(port, '127.0.0.1', () =>
+  console.log(`Shop ${demo ? 'demo' : 'server'} at http://127.0.0.1:${port}`),
+);

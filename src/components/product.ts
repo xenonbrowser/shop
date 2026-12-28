@@ -1,0 +1,59 @@
+import { collections, priceLabel } from '../catalog.ts';
+import { categories, type DetailProduct } from '../products.ts';
+import { action, dropdown, escape, save, sizeChoices, url } from './ui.ts';
+function switcher(item: DetailProduct, products: DetailProduct[]) {
+  if (!item.family) return '';
+  const group = (key: 'color' | 'cut', title: string) => {
+    const other = key === 'color' ? 'cut' : 'color';
+    const peers = products.filter((p) => p.family === item.family && p[other] === item[other] && p[key]);
+    if (peers.length < 2) return '';
+    return `<fieldset class="pair"><legend data-xn-sr-only>${title}</legend>${peers
+      .map(
+        (p) =>
+          `<label><input type="radio" name="${key}" value="${escape(p.slug)}" ${p === item ? 'checked' : ''}><span>${escape(p[key] ?? '')}</span></label>`,
+      )
+      .join('')}</fieldset>`;
+  };
+  return `<div class="switcher">${group('color', 'Color')}${group('cut', 'Style')}</div>`;
+}
+function compareTools() {
+  return `<div class="compare-tools" hidden><fieldset class="pair" hidden><legend data-xn-sr-only>Compare photos</legend>${['Front', 'Back'].map((angle, i) => `<label><input type="radio" name="side" value="${angle}" ${i ? '' : 'checked'}><span>${angle}</span></label>`).join('')}</fieldset>
+ ${dropdown('Size', 'compareSize', sizeChoices, '')}</div>`;
+}
+
+function options(item: DetailProduct) {
+  const many = item.options.length > 1;
+  return `<div class="specs"><div class="price-line"><strong class="amount" aria-live="polite">${escape(item.price)}</strong><span>${escape(item.fit)}</span></div>
+ ${many ? `<fieldset class="options types" data-group="${categories[item.type][0]}"><legend>Size <span class="size-note" role="status"></span></legend>${item.options.map(({ size, key, cents, stock }) => `<label title="${escape(size)} · ${stock ? priceLabel(cents) : 'Unavailable'}"><input type="radio" name="option" value="${escape(key)}" data-price="${priceLabel(cents)}" aria-label="${escape(size)}${stock ? '' : ' unavailable'}" ${stock ? '' : 'disabled'}><span>${escape(size)}</span></label>`).join('')}</fieldset>` : `<p class="measure">${escape(item.options[0].size)}</p>`}
+ <p class="material">${escape(item.fabric)}</p>
+ <small>Preview only · Ordering is off</small></div>`;
+}
+export function dialogs() {
+  return `<dialog id="saved" aria-labelledby="saved-title"><div class="line"><h2 id="saved-title">Saved items</h2>${action('close', 'Close saved items', 'data-dismiss')}</div>${compareTools()}<div class="saved-list"></div><p class="empty">Use the heart on a product to save it in this browser.</p></dialog>
+ <dialog id="viewer" aria-label="Product photo"><div class="line"><strong></strong>${action('close', 'Close photo', 'data-dismiss')}</div>
+ <div class="viewport"><img alt=""></div>
+ <div class="viewer-bar">${action('left', 'Previous photo', 'data-step=-1')}<span aria-live="polite"></span>${action('arrow', 'Next photo', 'data-step=1')}${action('zoom', 'Zoom photo', 'data-magnify aria-pressed="false"')}</div></dialog>`;
+}
+
+export function productDetail(
+  item: DetailProduct,
+  products: DetailProduct[],
+  filters = new URLSearchParams(),
+  photo?: string | null,
+) {
+  const n = Number(photo);
+  const addr = filters.size ? '/?' + escape(filters.toString()) + '#catalog' : '/#catalog';
+  const current = Number.isInteger(n) && n >= 0 && n < item.photos.length ? n : 0;
+  const label = escape(collections.find((c) => c.slug === item.collection)?.name ?? item.collection);
+  const urlFor = (i: number) => {
+    const target = new URLSearchParams(filters);
+    target.set('view', item.slug);
+    target.set('photo', String(i));
+    return '/?' + escape(target.toString());
+  };
+  return `<div class="way"><a href="${addr}" class="return"><span aria-hidden="true">←</span> <span class="back-label">All products</span></a><div class="sequence" hidden>${action('left', 'Previous product', 'data-offset=-1')}<span></span>${action('arrow', 'Next product', 'data-offset=1')}</div></div>
+ <section class="detail"><div class="hero-photo"><span class="angle" aria-live="polite">${escape(item.photos[current].angle)}</span>${save(item)}${action('expand', 'Enlarge photo', 'data-expand')}<a href="${urlFor((current + 1) % item.photos.length)}" aria-label="Next photo">${photo === undefined ? '' : '<img draggable="false" fetchpriority="high" src="' + escape(item.photos[current].full) + '" alt="' + escape(item.name) + '">'}</a></div>
+ <div><a href="${url(item.collection, '')}">${label}</a><h1 data-xn-heading="hero">${escape(item.name)}</h1>
+ <nav aria-label="Product photos">${item.photos.map(({ angle, thumbnail, full, original }, i) => `<a data-angle="${escape(angle)}" title="${escape(angle)}" aria-label="Photo ${i + 1}" href="${urlFor(i)}"${i === current ? ' aria-current="true"' : ''}><img width="108" height="144" src="${escape(thumbnail)}" data-small="${escape(item.small)}" data-full="${escape(full)}" data-original="${escape(original)}" alt=""></a>`).join('')}</nav>
+ ${switcher(item, products)}${options(item)}</div></section>`;
+}

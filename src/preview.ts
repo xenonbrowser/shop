@@ -1,0 +1,23 @@
+import { gallery } from './components/catalog.ts';
+import { dialogs, productDetail } from './components/product.ts';
+import { escape } from './components/ui.ts';
+import { results } from './filters.ts';
+import { shell } from './page.ts';
+import type { DetailProduct } from './products.ts';
+
+// Only local tooling imports this entry. The hosted handler has no fixture switch.
+export function previewPage(products: DetailProduct[], query = new URLSearchParams()) {
+  if (!products.length) throw Error('A preview needs at least one product');
+  const result = results(products, query, true);
+  const grid = gallery(result);
+  if (query.get('fragment') === 'catalog') return `<main id="main">${grid}</main>`;
+  const selected = products.find((p) => p.slug === query.get('view'));
+  const body = selected ? productDetail(selected, products, result.params, query.get('photo')) : grid;
+  const templates = products
+    .map((item) => `<template data-product="${escape(item.slug)}">${productDetail(item, products)}</template>`)
+    .join('');
+  const extra =
+    dialogs() +
+    `<div hidden id="views">${selected ? `<template data-catalog>${grid}</template>` : ''}${templates}</div>`;
+  return shell(body, 'preview', extra, selected ? selected.name + ' · Xenon Shop' : undefined);
+}

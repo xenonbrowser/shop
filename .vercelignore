@@ -1,0 +1,5 @@
+.preview/
+.env*
+.dev.vars*
+dist/
+tests/
