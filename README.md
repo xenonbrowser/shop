@@ -12,7 +12,9 @@ Use Node from `.node-version` and the pinned pnpm version. Run `pnpm install --f
 
 ## Pull request previews
 
-Open the Vercel deployment on the pull request. Each eligible branch push builds the interactive demo with synthetic products and ordering disabled. The preview uses the same [renderer](src/preview.ts) and [sample data](scripts/demo.ts) as `pnpm dev:demo`. Protection stays enabled, so fork contributions may require approval and reviewers may need to sign in. Private catalog previews are separate.
+Open the protected Vercel deployment on the pull request. Eligible branch pushes build the interactive shop using a private snapshot of Fourthwall listings and photos. Ordering is disabled. The local demo and CI use synthetic fixtures. Keep deployment and fork protection enabled. Only approve trusted PR code to run with Preview data.
+
+Vercel stores the snapshot as a sensitive Preview-only variable named `SHOP_PREVIEW_CATALOG`. It contains display data and original photo references, never a merchant credential. To refresh it, export the approved listings as a JSON array matching [the review schema](scripts/review.ts), update that variable through Vercel and rebuild the preview. Do not commit the export. A missing or invalid catalog fails the build so reviewers never mistake sample products for current merchandise.
 
 [The Vercel configuration](vercel.ts) routes preview requests to [the preview function](api/preview.ts). It skips automatic deployments from `main`. The project also skips non-preview Git builds through its Ignored Build Step. A production launch requires separate approval.
 
