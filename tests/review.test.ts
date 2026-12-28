@@ -1,10 +1,9 @@
-import { gzipSync } from 'node:zlib';
 import { mkdtempDisposable } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { expect, it, vi } from 'vitest';
-import { buildReview } from '../scripts/review.ts';
+import { buildReview, parseItems } from '../scripts/review.ts';
 
 const original = 'https://cdn.fourthwall.com/customizations/test/fixture.webp';
 const listing = {
@@ -21,7 +20,7 @@ const listing = {
   photos: [{ angle: 'Front', original }],
 };
 
-it.each(['json', 'gzip'])('prepares a garment cover and gallery from a %s review catalog', async (format) => {
+it('prepares a garment cover and reuses its gallery on a price update', async () => {
   await using output = await mkdtempDisposable(join(tmpdir(), 'review-'));
   const dir = output.path;
   try {
@@ -36,7 +35,7 @@ it.each(['json', 'gzip'])('prepares a garment cover and gallery from a %s review
     vi.stubGlobal('fetch', async (url: string) =>
       responses[url] ? new Response(new Uint8Array(responses[url])) : new Response(null, { status: 404 }),
     );
-    const json = JSON.stringify([
+    const items = parseItems([
       {
         ...listing,
         garment: 'Ink',
@@ -50,8 +49,7 @@ it.each(['json', 'gzip'])('prepares a garment cover and gallery from a %s review
         ],
       },
     ]);
-    const raw = format === 'json' ? json : 'gzip:' + gzipSync(json).toString('base64');
-    const [cover, product] = await buildReview(raw, dir);
+    const [cover, product] = await buildReview(items, dir);
     expect(cover.slug).toBe('review-tee--pearl');
     expect(product.slug).toBe('review-tee');
     expect(cover.listingSlug).toBe(product.slug);
@@ -68,19 +66,20 @@ it.each(['json', 'gzip'])('prepares a garment cover and gallery from a %s review
       ),
     );
     expect(sizes).toEqual([576, 1152, 144]);
+    vi.stubGlobal('fetch', async () => {
+      throw Error('Unexpected download');
+    });
+    items[0].options[1].cents = 2500;
+    const [, updated] = await buildReview(items, dir, [cover, product]);
+    expect(updated.price).toBe('$25.00');
+    expect(updated.photos).toEqual(product.photos);
   } finally {
     vi.unstubAllGlobals();
   }
 });
 
-it('fails closed without a snapshot or when a photo points outside Fourthwall', async () => {
+it('rejects an empty catalog and off-site photos before publication', () => {
   const invalid = { ...listing, photos: [{ angle: 'Front', original: 'https://example.org/fixture.webp' }] };
-  await using output = await mkdtempDisposable(join(tmpdir(), 'review-'));
-  try {
-    vi.stubGlobal('fetch', async () => new Response(null, { status: 404 }));
-    await expect(buildReview(undefined, output.path)).rejects.toThrow('Missing SHOP_PREVIEW_CATALOG');
-    await expect(buildReview(JSON.stringify([invalid]), output.path)).rejects.toThrow('Invalid SHOP_PREVIEW_CATALOG');
-  } finally {
-    vi.unstubAllGlobals();
-  }
+  expect(() => parseItems([])).toThrow('Invalid review catalog');
+  expect(() => parseItems([invalid])).toThrow('Invalid review catalog');
 });

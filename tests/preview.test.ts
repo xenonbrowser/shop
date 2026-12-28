@@ -1,4 +1,5 @@
-import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
+import { get } from '@vercel/blob';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import preview from '../api/preview.ts';
@@ -30,33 +31,69 @@ it('opens a photo link with the matching angle and a return path to the filtered
   expect(html).not.toContain('/cart');
 });
 
-vi.mock('node:fs/promises', () => ({ readFile: vi.fn() }));
+vi.mock('@vercel/blob', () => ({ get: vi.fn() }));
 
 it.each(['preview', 'production', 'development', undefined])('isolates the review endpoint in %s', async (env) => {
   vi.stubEnv('VERCEL_ENV', env);
-  vi.mocked(readFile).mockImplementation(async (path) => {
-    if (path !== 'dist/review.json') throw Error('Unexpected catalog path');
-    return JSON.stringify([{ ...samples[2], name: 'Review Zip' }]);
-  });
+  let name = 'Review Zip';
+  const photo = 'photos/01234567890123456789.webp';
+  vi.mocked(get)
+    .mockReset()
+    .mockImplementation(async (path, options) => {
+      if (options.access !== 'private') throw Error();
+      if (!name) return null;
+      const media = path === photo;
+      if (!media && (path !== 'review/v1/catalog.json.gz' || options.useCache !== false)) throw Error();
+      const bytes = media
+        ? Buffer.from('webp')
+        : gzipSync(JSON.stringify({ items: [], products: [{ ...samples[2], name }] }));
+      const stream = new Response(new Uint8Array(bytes)).body!;
+      return {
+        statusCode: 200,
+        stream,
+        headers: new Headers(),
+        blob: {
+          etag: name,
+          contentType: media ? 'image/webp' : 'application/gzip',
+          size: bytes.length,
+          pathname: path,
+          url: '',
+          downloadUrl: '',
+          uploadedAt: new Date(),
+          contentDisposition: 'inline',
+          cacheControl: 'private',
+        },
+      };
+    });
   const server = createServer(preview);
   try {
     server.listen(0, '127.0.0.1');
     await once(server, 'listening');
     const address = server.address();
     if (!address || typeof address === 'string') throw Error('Missing local preview endpoint');
-    const response = await fetch(
-      'http://127.0.0.1:' + address.port + '/api/preview?view=sample-ink-zip&photo=2&demo=true',
-      { headers: { Connection: 'close' } },
-    );
+    const request = (query: string) =>
+      fetch('http://127.0.0.1:' + address.port + '/api/preview?' + query, { headers: { Connection: 'close' } });
+    const route = 'view=sample-ink-zip&photo=2&demo=true';
+    const response = await request(route);
+    const image = await request('asset=' + photo);
     const html = await response.text();
     if (env === 'preview') {
       expect(response.status).toBe(200);
       expect(html).toContain('<title>Review Zip · Xenon Shop</title>');
       expect(html).not.toContain('Sample Ink Zip');
       expect(response.headers.get('cache-control')).toContain('no-store');
+      expect(await image.text()).toBe('webp');
+      expect(image.headers.get('cache-control')).toContain('private');
+      expect((await request('asset=review/v1/catalog.json.gz')).status).toBe(404);
+      name = 'Changed Zip';
+      expect(await (await request(route)).text()).toContain('<title>Changed Zip · Xenon Shop</title>');
+      name = '';
+      expect((await request(route)).status).toBe(503);
     } else {
       expect(response.status).toBe(404);
       expect(html).toBe('');
+      expect(image.status).toBe(404);
+      expect(get).not.toHaveBeenCalled();
     }
   } finally {
     vi.unstubAllEnvs();
@@ -69,16 +106,19 @@ it('shows a preview-only collection and opens its matching accessory filter', ()
     ...samples[0],
     slug: 'orbit-sample',
     name: 'Sample Carry',
-    collection: 'parallax',
-    type: 'totes' as const,
+    collection: 'new-line',
+    collectionName: 'Ink & Paper',
+    section: 'Desk <gear>',
+    type: 'pen-cases',
     concept: true,
     href: '/?view=orbit-sample',
   };
-  const query = new URLSearchParams('collection=parallax&type=totes');
+  const query = new URLSearchParams('collection=new-line&type=pen-cases');
   const html = previewPage([...samples, sample], query).split('</main>')[0];
-  expect(html).toContain('<h2>Parallax</h2>');
-  expect(html).toContain('href="/?collection=parallax&amp;type=totes&amp;view=orbit-sample"');
-  expect(html).toContain('Remove Totes');
+  expect(html).toContain('<h2>Ink &amp; Paper</h2>');
+  expect(html).toContain('<legend>Desk &lt;gear&gt;</legend>');
+  expect(html).toContain('href="/?collection=new-line&amp;type=pen-cases&amp;view=orbit-sample"');
+  expect(html).toContain('Remove Pen Cases');
   expect(html).toContain('1 item');
   expect(html).not.toContain('Sample Ink Pullover');
 });

@@ -1,9 +1,7 @@
 import { sortLabels as sorts, type Results } from '../filters.ts';
-import { categories } from '../products.ts';
 import { action, dropdown, escape, icon, sizeChoices } from './ui.ts';
-const groups: Record<string, string[]> = {};
-for (const [key, [section]] of Object.entries(categories)) (groups[section] ??= []).push(key);
 export function filterPanel({
+  categories,
   active,
   rows,
   chosen,
@@ -14,6 +12,8 @@ export function filterPanel({
   params,
   interactive,
 }: Results) {
+  const groups: Record<string, string[]> = Object.create(null);
+  for (const [key, [section]] of Object.entries(categories)) (groups[section] ??= []).push(key);
   const chip = (name: string, value: string, title: string) => {
     const next = new URLSearchParams(params);
     next.delete(name, value);
@@ -27,7 +27,7 @@ export function filterPanel({
     (search ? chip('q', search, search) : '') +
     (sort ? chip('sort', sort, sorts[sort]) : '');
   const typeGroup = (name: string, keys: string[]) =>
-    `<fieldset class="types"><legend>${name}</legend>${keys.map((k) => `<label><input type="checkbox" name="type" value="${k}" ${selected.includes(k) ? 'checked' : ''}><span>${types[k]}</span></label>`).join('')}</fieldset>`;
+    `<fieldset class="types"><legend>${escape(name)}</legend>${keys.map((k) => `<label><input type="checkbox" name="type" value="${escape(k)}" ${selected.includes(k) ? 'checked' : ''}><span>${escape(types[k])}</span></label>`).join('')}</fieldset>`;
   return `<div class="toolbar"><a class="all" href="/#catalog">All products</a>
  <span class="count">${rows.length} ${rows.length === 1 ? 'item' : 'items'}</span>
  ${action('filter', 'Filter products', 'popovertarget="filters"')}</div>

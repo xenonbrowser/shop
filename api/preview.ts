@@ -1,24 +1,38 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-
-import { readFile } from 'node:fs/promises';
+import { get } from '@vercel/blob';
 import { servePreview } from '../src/preview.ts';
-import type { DetailProduct } from '../src/products.ts';
+import { readCatalog } from '../src/store.ts';
 
-let catalog: DetailProduct[] | undefined;
+let cached: Awaited<ReturnType<typeof readCatalog>>;
 
-// Direct requests to this function must also respect the deployment target.
 export default async function preview(req: IncomingMessage, res: ServerResponse) {
+  res.setHeader('Cache-Control', 'private, no-store');
   if (process.env.VERCEL_ENV !== 'preview') {
-    res.writeHead(404);
-    res.end();
+    res.writeHead(404).end();
     return;
   }
+  const query = new URL(req.url ?? '/', 'http://localhost').searchParams;
   try {
-    catalog ??= JSON.parse(await readFile('dist/review.json', 'utf8')) as DetailProduct[];
+    const asset = query.get('asset');
+    if (asset !== null) {
+      const image = /^(photos|small)\/[a-f0-9]{20}\.webp$/.test(asset)
+        ? await get(asset, { access: 'private', abortSignal: AbortSignal.timeout(8000) })
+        : null;
+      if (image?.statusCode !== 200) {
+        res.writeHead(404).end();
+        return;
+      }
+      const data = Buffer.from(await new Response(image.stream).arrayBuffer());
+      res
+        .writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'private, max-age=31536000, immutable' })
+        .end(data);
+      return;
+    }
+    const catalog = await readCatalog(cached);
+    if (!catalog) throw Error();
+    cached = catalog;
+    servePreview(catalog.products, query, res, catalog.etag);
   } catch {
-    res.writeHead(503, { 'Cache-Control': 'no-store' });
-    res.end('Review catalog unavailable');
-    return;
+    res.writeHead(503).end('Review catalog unavailable');
   }
-  servePreview(catalog, new URL(req.url ?? '/', 'http://localhost').searchParams, res);
 }

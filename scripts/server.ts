@@ -27,8 +27,10 @@ export function createShopServer(demo: boolean) {
     }
     const client = demo && /^\/client\/[a-z-]+\.(?:js|css)$/.test(path);
     const type = media[extname(path)];
-    if (type && (client || path === '/shop.css' || path.startsWith('/vendor/xenon-design/'))) {
-      const file = await readFile((client ? 'dist' : 'public') + path).catch(() => null);
+    if (type && (path === '/hero.js' || client || path === '/shop.css' || path.startsWith('/vendor/xenon-design/'))) {
+      const file = await readFile((path === '/hero.js' ? 'src/client' : client ? 'dist' : 'public') + path).catch(
+        () => null,
+      );
       if (file) {
         res.writeHead(200, { 'Content-Type': type });
         res.end(file);

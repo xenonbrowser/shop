@@ -1,5 +1,5 @@
-import { previewCollections, priceLabel } from '../catalog.ts';
-import { categories, type DetailProduct } from '../products.ts';
+import { collectionFor, priceLabel } from '../catalog.ts';
+import { categoryFor, type DetailProduct } from '../products.ts';
 import { action, dropdown, escape, save, sizeChoices, url } from './ui.ts';
 function switcher(item: DetailProduct, products: DetailProduct[]) {
   const base = item.listingSlug ?? item.slug;
@@ -24,7 +24,7 @@ function switcher(item: DetailProduct, products: DetailProduct[]) {
   const controls = group('color', 'Design') + group('cut', 'Style');
   return {
     styles: controls ? `<div class="switcher">${controls}</div>` : '',
-    garments: group('garment', categories[item.type][0] === 'Apparel' ? 'Garment color' : 'Color'),
+    garments: group('garment', categoryFor(item)[0] === 'Apparel' ? 'Garment color' : 'Color'),
   };
 }
 function compareTools() {
@@ -36,7 +36,7 @@ function options(item: DetailProduct, garments: string) {
   const many = item.options.length > 1;
   return `<div class="specs"><div class="price-line"><strong class="amount" aria-live="polite">${escape(item.price)}</strong><span>${escape(item.fit)}</span></div>
  ${garments ? `<div class="palette">${garments}${action('expand', 'Enlarge selected color', 'data-expand', true)}</div>` : ''}
- ${many ? `<fieldset class="options types" data-group="${categories[item.type][0]}"><legend>Size <span class="size-note" role="status"></span></legend>${item.options.map(({ size, key, cents, stock }) => `<label title="${escape(size)} · ${stock ? priceLabel(cents) : 'Unavailable'}"><input type="radio" name="option" value="${escape(key)}" data-price="${priceLabel(cents)}" aria-label="${escape(size)}${stock ? '' : ' unavailable'}" ${stock ? '' : 'disabled'}><span>${escape(size)}</span></label>`).join('')}</fieldset>` : `<p class="measure">${escape(item.options[0].size)}</p>`}
+ ${many ? `<fieldset class="options types" data-group="${escape(categoryFor(item)[0])}"><legend>Size <span class="size-note" role="status"></span></legend>${item.options.map(({ size, key, cents, stock }) => `<label title="${escape(size)} · ${stock ? priceLabel(cents) : 'Unavailable'}"><input type="radio" name="option" value="${escape(key)}" data-price="${priceLabel(cents)}" aria-label="${escape(size)}${stock ? '' : ' unavailable'}" ${stock ? '' : 'disabled'}><span>${escape(size)}</span></label>`).join('')}</fieldset>` : `<p class="measure">${escape(item.options[0].size)}</p>`}
  <p class="material">${escape(item.fabric)}</p>
  <small>${item.concept ? 'Design preview · Price and sizes are provisional' : item.listingSlug && item.listingSlug !== item.slug ? 'Draft color · Price and sizes are provisional' : 'Preview only · Ordering is off'}</small></div>`;
 }
@@ -57,7 +57,7 @@ export function productDetail(
   const n = Number(photo);
   const addr = filters.size ? '/?' + escape(filters.toString()) + '#catalog' : '/#catalog';
   const current = Number.isInteger(n) && n >= 0 && n < item.photos.length ? n : 0;
-  const label = escape(previewCollections.find((c) => c.slug === item.collection)?.name ?? item.collection);
+  const label = escape(collectionFor(item).name);
   const urlFor = (i: number) => {
     const target = new URLSearchParams(filters);
     target.set('view', item.slug);

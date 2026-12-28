@@ -9,7 +9,7 @@ export const collections = [
   { slug: 'workspace', name: 'Workspace' },
 ];
 
-// Review-only collections must never cause another public feed request.
+// Display defaults only. Neither preview lines nor query strings select public feed URLs.
 export const previewCollections = [
   { slug: 'parallax', name: 'Parallax', intro: 'The Xenon mark in orbit.' },
   ...collections,
@@ -21,7 +21,24 @@ export type Product = {
   image: string;
   price: string;
   collection: string;
+  collectionName?: string;
+  collectionIntro?: string;
 };
+
+export const displayName = (slug: string) =>
+  slug
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
+
+export function collectionFor(item: Product) {
+  const group = previewCollections.find((c) => c.slug === item.collection);
+  return {
+    slug: item.collection,
+    name: item.collectionName ?? group?.name ?? displayName(item.collection),
+    intro: item.collectionIntro ?? group?.intro,
+  };
+}
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 export const priceLabel = (cents: number) => usd.format(cents / 100);
@@ -51,10 +68,20 @@ function product(input: unknown, group: (typeof collections)[number]): Product |
   const prices = new Set(row.variants.flatMap((v) => (v ? [v.price.cents] : [])));
   const price = prices.size ? (prices.size > 1 ? 'From ' : '') + priceLabel(Math.min(...prices)) : '';
   const title = row.title;
+  // The public all-products feed covers new lines before they have a dedicated feed here.
+  if (group.slug === 'all') {
+    const [name, ...rest] = title.split(' · ');
+    const slug = name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    if (rest.join('').trim() && slug) group = { slug, name };
+  }
   const prefix = group.name + ' · ';
   return {
     name: title.startsWith(prefix) ? title.slice(prefix.length) : title,
     collection: group.slug,
+    collectionName: group.name,
     href: merchant + row.url,
     image: row.image,
     price,
@@ -63,7 +90,7 @@ function product(input: unknown, group: (typeof collections)[number]): Product |
 
 export async function catalog(request: typeof fetch = fetch): Promise<Product[]> {
   const groups = await Promise.all(
-    collections.map(async (group) => {
+    [...collections, { slug: 'all', name: 'More products' }].map(async (group) => {
       const products = new Map<string, Product>();
       const signal = AbortSignal.timeout(6500);
       for (let page = 1; page <= 20; page++) {
@@ -84,5 +111,8 @@ export async function catalog(request: typeof fetch = fetch): Promise<Product[]>
       return [...products.values()];
     }),
   );
-  return groups.flat();
+  const other = groups.pop() ?? [];
+  const curated = groups.flat();
+  const listed = new Set(curated.map((p) => p.href));
+  return [...curated, ...other.filter((p) => !listed.has(p.href))];
 }
