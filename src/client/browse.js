@@ -110,7 +110,10 @@ function updateSequence() {
   if (!way) return;
   const links = [...catalog.querySelectorAll('.collection li>a')];
   const order = links.map((a) => new URL(a.getAttribute('href'), location.origin).searchParams.get('view'));
-  const ix = order.indexOf(current.searchParams.get('view'));
+  const currentListing = main.querySelector('.detail').dataset.listing;
+  const ix = order.findIndex(
+    (slug) => templates.get(slug)?.querySelector('.detail').dataset.listing === currentListing,
+  );
   if (
     current.searchParams.has('size') ||
     current.searchParams.has('q') ||

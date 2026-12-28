@@ -117,6 +117,31 @@ describe.each(['chromium', 'webkit'] as const)('%s storefront', (engine) => {
     );
   });
 
+  it('changes fabric without losing the angle, then restores that color from saved items', async () => {
+    await visit('/?view=sample-ink-pullover&photo=1&pick=M', async (page) => {
+      const garment = page.getByRole('group', { name: 'Garment color' });
+      expect(await page.locator('.amount').innerText()).toBe('$32.00');
+      const root = await page.locator('html').elementHandle();
+      await garment.getByRole('radio', { name: 'Mist' }).tap();
+      await page.locator('.size-note').filter({ hasText: 'M unavailable' }).waitFor();
+      expect(await page.locator('.options input[value=M]').isDisabled()).toBe(true);
+      expect(await page.locator('nav [aria-current] img').getAttribute('data-full')).toContain(
+        'sample-mist-pullover-back.svg',
+      );
+      await page.locator('.options input[value=L]').check();
+      expect(await page.locator('.amount').innerText()).toBe('$37.00');
+      expect(await root.evaluate((el) => el === document.documentElement)).toBe(true);
+      await page.locator('main [data-save]').tap();
+      await page.reload();
+      expect(await garment.getByRole('radio', { name: 'Mist' }).isChecked()).toBe(true);
+      await page.locator('#open-saved').tap();
+      await page.locator('#saved article a').filter({ hasText: 'Sample Ink Pullover · Mist' }).tap();
+      await page.locator('.return').tap();
+      await page.locator('.count').filter({ hasText: '5 items' }).waitFor();
+      expect(await page.locator('li h3').filter({ hasText: 'Sample Ink Pullover' }).count()).toBe(1);
+    });
+  });
+
   it('compares saved back views by size after reload and reopens that view', async () => {
     await visit(
       '/',

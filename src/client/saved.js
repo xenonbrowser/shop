@@ -90,7 +90,12 @@ export function installSaved(templates) {
 
       img.alt = '';
       const name = document.createElement('h3');
-      name.textContent = template.querySelector('h1').textContent;
+      name.textContent = [
+        template.querySelector('h1').textContent,
+        template.querySelector('.fabric-label strong')?.textContent,
+      ]
+        .filter(Boolean)
+        .join(' · ');
       const price = template.querySelector('.amount').cloneNode(true);
       const info = document.createElement('p');
       info.textContent = template.querySelector('.price-line span').textContent;

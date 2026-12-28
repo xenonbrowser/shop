@@ -27,10 +27,34 @@ it('builds local cover and gallery assets and embeds a thumbnail for the first r
     const source = await sharp({ create: { width: 900, height: 1200, channels: 3, background: 'black' } })
       .webp()
       .toBuffer();
+    const render = original.replace('/customizations/', '/offer-renders/renders/');
+    const alternate = await sharp({ create: { width: 900, height: 1200, channels: 3, background: 'white' } })
+      .webp()
+      .toBuffer();
+    const responses: Record<string, Buffer> = { [original]: source, [render]: alternate };
     vi.stubGlobal('fetch', async (url: string) =>
-      url === original ? new Response(new Uint8Array(source)) : new Response(null, { status: 404 }),
+      responses[url] ? new Response(new Uint8Array(responses[url])) : new Response(null, { status: 404 }),
     );
-    const [product] = await buildReview(JSON.stringify([listing]), dir);
+    const [product, other] = await buildReview(
+      JSON.stringify([
+        {
+          ...listing,
+          garment: 'Ink',
+          alternatives: [
+            {
+              garment: 'Pearl',
+              photos: [{ angle: 'Front', original: render }],
+              options: [{ key: 'M', size: 'M', stock: true, cents: 2600 }],
+            },
+          ],
+        },
+      ]),
+      dir,
+    );
+    expect(other.listingSlug).toBe(product.slug);
+    expect(other.swatch).not.toBe(product.swatch);
+    expect(other.price).toBe('$26.00');
+    expect(other.photos[0].original).toBe(render);
     expect(product.price).toBe('$23.00');
     const photo = product.photos[0];
     expect(photo.original).toBe(original);
