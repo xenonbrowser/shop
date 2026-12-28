@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import preview from '../api/preview.ts';
@@ -29,8 +30,14 @@ it('opens a photo link with the matching angle and a return path to the filtered
   expect(html).not.toContain('/cart');
 });
 
-it.each(['preview', 'production', 'development', undefined])('isolates the demo endpoint in %s', async (env) => {
+vi.mock('node:fs/promises', () => ({ readFile: vi.fn() }));
+
+it.each(['preview', 'production', 'development', undefined])('isolates the review endpoint in %s', async (env) => {
   vi.stubEnv('VERCEL_ENV', env);
+  vi.mocked(readFile).mockImplementation(async (path) => {
+    if (path !== 'dist/review.json') throw Error('Unexpected catalog path');
+    return JSON.stringify([{ ...samples[2], name: 'Review Zip' }]);
+  });
   const server = createServer(preview);
   try {
     server.listen(0, '127.0.0.1');
@@ -44,7 +51,8 @@ it.each(['preview', 'production', 'development', undefined])('isolates the demo 
     const html = await response.text();
     if (env === 'preview') {
       expect(response.status).toBe(200);
-      expect(html).toContain('<title>Sample Ink Zip · Xenon Shop</title>');
+      expect(html).toContain('<title>Review Zip · Xenon Shop</title>');
+      expect(html).not.toContain('Sample Ink Zip');
       expect(response.headers.get('cache-control')).toContain('no-store');
     } else {
       expect(response.status).toBe(404);

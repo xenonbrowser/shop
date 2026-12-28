@@ -1,5 +1,3 @@
-import type { ServerResponse } from 'node:http';
-import { previewPage } from '../src/preview.ts';
 import { collections, priceLabel } from '../src/catalog.ts';
 import type { DetailProduct } from '../src/products.ts';
 
@@ -51,8 +49,3 @@ export const samples: DetailProduct[] = [
     fabric: 'Sample fabric surface',
   },
 ];
-
-export function serveDemo(query: URLSearchParams, res: ServerResponse) {
-  res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' });
-  res.end(previewPage(samples, query));
-}

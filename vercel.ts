@@ -2,7 +2,9 @@
 const preview = process.env.VERCEL_ENV === 'preview';
 const policy = [
   "default-src 'none'",
-  preview ? "img-src 'self'" : "img-src 'self' https://imgproxy.fourthwall.dev https://cdn.fourthwall.com",
+  preview
+    ? "img-src 'self' data: https://cdn.fourthwall.com"
+    : "img-src 'self' https://imgproxy.fourthwall.dev https://cdn.fourthwall.com",
   "style-src 'self'",
   "font-src 'self'",
   "base-uri 'none'",
@@ -28,7 +30,7 @@ export const config = {
   installCommand: 'pnpm install --frozen-lockfile',
   buildCommand: 'pnpm build:vercel',
   outputDirectory: 'dist/site',
-  functions: { 'api/preview.ts': { includeFiles: 'public/vendor/xenon-design/styles/tokens.css' } },
+  functions: { 'api/preview.ts': { includeFiles: 'dist/review.json' } },
   rewrites: preview ? [{ source: '/', destination: '/api/preview' }] : [{ source: '/', destination: '/api/shop' }],
   headers,
 };

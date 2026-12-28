@@ -21,7 +21,7 @@ Open [the local catalog](http://127.0.0.1:4173/) or [a product with an unavailab
 | `pnpm dev:demo` | [The interactive preview](src/preview.ts) with [sample data](scripts/demo.ts) and [local illustrations](scripts/sample-art.ts). Purchases are disabled. |
 | `pnpm theme` | [The separate Fourthwall header generator](scripts/theme.ts). Saving a hosted theme is a publication step. |
 
-Both web entries use the same shell, catalog, filters and controls. The hosted entry takes product and cart links from the merchant configuration and public feed. The interactive demo adds richer detail data that the public feed adapter does not currently supply. Keep private review data outside the checkout's tracked files. Push changes to a working branch to refresh the Vercel preview for its pull request. See [PR previews](README.md#pull-request-previews).
+Both web entries use the same shell, catalog, filters and controls. The hosted entry takes product and cart links from the merchant configuration and public feed. The interactive demo adds richer detail data that the public feed adapter does not currently supply. Keep private review data outside the checkout's tracked files. Protected PR previews use the same renderer with a Fourthwall snapshot. Keep illustrations confined to local development and CI. A branch push rebuilds the preview from the configured snapshot. See [PR previews](README.md#pull-request-previews).
 
 ## Package boundaries
 
