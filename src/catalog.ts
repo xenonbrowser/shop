@@ -1,5 +1,5 @@
 // Fourthwall's public JSON feeds are the only production source. The shop owns all purchase decisions.
-export const merchant = 'https://shop.xenonbrowser.com';
+export const merchant = 'https://checkout.xenonbrowser.com';
 export const collections = [
   { slug: 'racing-54', name: 'Racing 54' },
   { slug: 'essentials', name: 'Essentials' },
@@ -14,6 +14,9 @@ export type Product = {
   price: string;
   collection: string;
 };
+
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+export const priceLabel = (cents: number) => usd.format(cents / 100);
 
 function record(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -35,8 +38,7 @@ function product(row: unknown, group: (typeof collections)[number]): Product | u
   }
   let price = '';
   if (prices.size) {
-    const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-    price = (prices.size > 1 ? 'From ' : '') + usd.format(Math.min(...prices) / 100);
+    price = (prices.size > 1 ? 'From ' : '') + priceLabel(Math.min(...prices));
   }
   const title = row.title.trim();
   const prefix = group.name + ' · ';

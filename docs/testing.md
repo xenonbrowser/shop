@@ -1,7 +1,27 @@
 # Testing
 
-Run `pnpm check` for lint, formatting, types and tests. Run a single failed test with `pnpm exec vitest run tests/shop.test.ts -t 'name'`.
+Run `pnpm check` for lint, formatting, types, Xenon Design source audit, tests and theme generation. Run a single failed test with `pnpm exec vitest run tests/shop.test.ts -t 'name'`.
 
 Use the feed fixture in the catalog tests to exercise the same input contract as the public collection feed. Use synthetic handles, images and amounts. Keep network, cookies, timers, accounts and saved cart state out of tests. Await the full response before asserting. Use the shared test rules with an empty baseline and the 30 second duration budget.
 
-For visual checks run `pnpm dev` and inspect the closed state, catalog, collection links, search, empty results, product destinations and cart destination. Check widths 382, 594, 669, 951 and 385 at heights 580, 368, 867, 585 and 571 respectively. Include desktop, keyboard focus and reduced motion. Do not submit an order.
+[Hosted tests](../tests/shop.test.ts) own public feed validation, escaping, the closed state and Fourthwall handoff. [Preview tests](../tests/preview.test.ts) own synthetic availability, query fragments and direct product routes. Run a focused case with `pnpm exec vitest run tests/preview.test.ts -t 'opens a photo link'`.
+
+The pre-push hook runs the checks selected by [CI routing](../.github/ci-suites.json). CI runs `pnpm check` for storefront changes. The design audit scans source and public files, allowing the generated package under `vendor/xenon-design`. Oxlint checks browser module globals. Strict TypeScript checks server, tooling and test code.
+
+## Browser checks
+
+Browser interactions require a separate check. Use `pnpm dev:demo` and exercise the following with a keyboard, touch and reduced motion. Use Chromium and WebKit when available. Confirm the demo uses local resources.
+
+1. Filter by two types, sort by price, choose a size, remove one chip, search for a missing product and clear filters.
+2. Open the Ink pullover, select M, choose Back and switch to Zip. The back view moves from the second photo to the third, M is unavailable and L shows the size-specific price.
+3. Swipe in both directions, scroll vertically from the image, enlarge it and dismiss with Escape. One browser Back returns to the same catalog position.
+4. Save two items, reload and compare prices for M. Remove one and open the other. Check the same direct route in a fresh tab.
+5. With `pnpm dev` and no launch flag, confirm the root stays closed even with a product query. The demo client and sample assets must not be served.
+
+Check desktop and the following mobile CSS sizes. Look for clipping, horizontal overflow, unreachable actions and focus loss.
+
+| Outer portrait | Outer landscape | Inner portrait | Inner landscape | Split |
+| --- | --- | --- | --- | --- |
+| 382 × 580 | 594 × 368 | 669 × 867 | 951 × 585 | 385 × 571 |
+
+Keep evidence outside Git. Never submit an order during verification.

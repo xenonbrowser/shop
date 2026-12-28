@@ -4,7 +4,8 @@
       "prePush": [
         "pnpm run lint",
         "pnpm run fmt:check",
-        "pnpm run typecheck"
+        "pnpm run typecheck",
+        "pnpm run design:check"
       ]
     },
     "dependencies": {}
@@ -30,7 +31,8 @@
         "vitest.config.ts",
         ".ox*.json",
         ".githooks/**",
-        ".github/test-*.json"
+        ".github/test-*.json",
+        ".vercelignore"
       ],
       "suites": [
         "storefront"

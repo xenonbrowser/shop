@@ -1,0 +1,35 @@
+import type { Product } from './catalog.ts';
+
+export const categories = {
+  hoodies: ['Apparel', 'Pullover hoodies'],
+  'zip-hoodies': ['Apparel', 'Zip hoodies'],
+  'quarter-zips': ['Apparel', 'Quarter-zips'],
+  tees: ['Apparel', 'T-shirts'],
+  'long-sleeves': ['Apparel', 'Long sleeves'],
+  crewnecks: ['Apparel', 'Crewnecks'],
+  caps: ['Apparel', 'Caps'],
+  'desk-mats': ['Workspace', 'Desk mats'],
+  'mouse-pads': ['Workspace', 'Mouse pads'],
+  'laptop-sleeves': ['Workspace', 'Laptop sleeves'],
+} as const;
+export const clothingSizes = ['2XS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'];
+
+export type Photo = { angle: string; thumbnail: string; full: string; original: string };
+export type Option = { key: string; size: string; cents: number; stock: boolean };
+export type DetailProduct = Product & {
+  slug: string;
+  type: keyof typeof categories;
+  small: string;
+  cents: number;
+  photos: [Photo, ...Photo[]];
+  options: [Option, ...Option[]];
+  fit: string;
+  fabric: string;
+  family?: string;
+  color?: string;
+  cut?: string;
+};
+export type Listing = Product | DetailProduct;
+export function hasDetails(item: Listing): item is DetailProduct {
+  return 'slug' in item;
+}

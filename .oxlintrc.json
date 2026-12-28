@@ -1,11 +1,33 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc"
+  ],
   "categories": {
     "correctness": "error"
   },
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["node_modules/**", "dist/**", "public/vendor/**", "coverage/**"]
+  "ignorePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "public/vendor/**",
+    "coverage/**"
+  ],
+  "overrides": [
+    {
+      "files": [
+        "src/client/**/*.js"
+      ],
+      "env": {
+        "browser": true
+      },
+      "rules": {
+        "no-undef": "error"
+      }
+    }
+  ]
 }
